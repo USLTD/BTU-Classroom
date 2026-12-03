@@ -119,6 +119,13 @@
     <string name="reauth_dialog_dismiss">ოფლაინ რეჟიმი</string>
     <!-- Debug-only Diagnostics -->
     <string name="diagnostics_title">დეველოპერის დიაგნოსტიკა</string>
+    <string name="release_diagnostics_title">დიაგნოსტიკა</string>
+    <string name="release_diagnostics_session">სესიის შემოწმება</string>
+    <string name="release_diagnostics_verified">შემოწმებულია</string>
+    <string name="release_diagnostics_sign_in_required">საჭიროა შესვლა</string>
+    <string name="release_diagnostics_network_error">ქსელის შეცდომა</string>
+    <string name="release_diagnostics_portal_unavailable">პორტალი მიუწვდომელია</string>
+    <string name="release_diagnostics_http_status">ბოლო HTTP სტატუსი</string>
     <string name="diagnostics_subtitle">მხოლოდ Debug რეჟიმი: პარსერების სტატუსი და ტელემეტრია</string>
     <string name="diagnostics_compat_title">მოდულების თავსებადობის რეესტრი</string>
     <string name="diagnostics_auth_title">ავტორიზაციის და გაფართოების სტატუსი</string>

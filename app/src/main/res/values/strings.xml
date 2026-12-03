@@ -119,6 +119,13 @@
     <string name="reauth_dialog_dismiss">Stay Offline</string>
     <!-- Debug-only Diagnostics -->
     <string name="diagnostics_title">Developer Diagnostics</string>
+    <string name="release_diagnostics_title">Diagnostics</string>
+    <string name="release_diagnostics_session">Session verification</string>
+    <string name="release_diagnostics_verified">Verified</string>
+    <string name="release_diagnostics_sign_in_required">Sign-in required</string>
+    <string name="release_diagnostics_network_error">Network error</string>
+    <string name="release_diagnostics_portal_unavailable">Portal unavailable</string>
+    <string name="release_diagnostics_http_status">Last HTTP status</string>
     <string name="diagnostics_subtitle">Debug-only parser health &amp; sanitized auth telemetry</string>
     <string name="diagnostics_compat_title">Module Compatibility Registry</string>
     <string name="diagnostics_auth_title">Auth &amp; Extension State</string>

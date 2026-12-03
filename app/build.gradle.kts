@@ -6,6 +6,17 @@ plugins {
     alias(libs.plugins.hilt.android)
 }
 
+val releaseAbi = providers.gradleProperty("releaseAbi").orElse("arm64-v8a").get()
+require(releaseAbi in setOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64", "universal")) {
+    "releaseAbi must be a supported Android ABI or universal"
+}
+val requestedVersionCode = providers.gradleProperty("versionCode").orNull
+val appVersionCode = if (requestedVersionCode == null) 1 else
+    requireNotNull(requestedVersionCode.toIntOrNull()?.takeIf { it in 1..2_100_000_000 }) {
+        "versionCode must be an integer between 1 and 2100000000"
+    }
+val appVersionName = providers.gradleProperty("versionName").orElse("0.1.0").get()
+
 android {
     namespace = "ge.usltd.btu_classroom"
     compileSdk {
@@ -16,14 +27,15 @@ android {
         applicationId = "ge.usltd.btu_classroom"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
+            if (releaseAbi != "universal") ndk { abiFilters += releaseAbi }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
