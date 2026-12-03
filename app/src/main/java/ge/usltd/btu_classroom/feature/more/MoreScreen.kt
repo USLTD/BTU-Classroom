@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import ge.usltd.btu_classroom.BuildConfig
 import ge.usltd.btu_classroom.R
+import ge.usltd.btu_classroom.feature.diagnostics.diagnosticsVersionGesture
 import ge.usltd.btu_classroom.core.network.BtuRoutes
 import ge.usltd.btu_classroom.core.portal.PortalModule
 
@@ -195,6 +196,7 @@ fun MoreScreen(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
               text = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
+              modifier = Modifier.diagnosticsVersionGesture(onOpenDiagnostics),
               style = MaterialTheme.typography.titleSmall,
               color = MaterialTheme.colorScheme.onSurface,
             )

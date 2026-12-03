@@ -28,7 +28,7 @@ The app communicates directly with BTU over HTTPS for supported academic reads a
 
 Program information is displayed read-only. The native client does not submit portal forms, program selections, payment operations, or academic-registration changes. Authenticated portal inspection used to establish the page contracts was also read-only.
 
-Diagnostic controls are restricted to debug builds. Session and token values are redacted from diagnostic messages, and normal academic requests do not log response bodies. Debug Diagnostics masks the current in-memory BTU cookie by default. Explicit reveal auto-hides when the app is paused, and explicit copy marks the clipboard entry sensitive without changing visibility. A copied session cookie can grant account access; never share it. Do not share raw portal HTML, cookies, authentication URLs, screenshots, or academic records when reporting a problem; use sanitized examples.
+The release diagnostics screen shows verification status and the last HTTP status code. Session controls and logs are restricted to debug builds. Session and token values are redacted from diagnostic messages, and normal academic requests do not log response bodies. Debug Diagnostics masks the current in-memory BTU cookie by default. Explicit reveal auto-hides when the app is paused, and explicit copy marks the clipboard entry sensitive without changing visibility. A copied session cookie can grant account access; never share it. Do not share raw portal HTML, cookies, authentication URLs, screenshots, or academic records when reporting a problem; use sanitized examples.
 
 ## Background updates and notifications
 

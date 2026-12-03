@@ -50,9 +50,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -84,6 +87,7 @@ import ge.usltd.btu_classroom.feature.auth.GeckoBrowserModal
 import ge.usltd.btu_classroom.feature.courses.CourseDetailScreen
 import ge.usltd.btu_classroom.feature.courses.CoursesScreen
 import ge.usltd.btu_classroom.feature.diagnostics.DiagnosticsScreen
+import ge.usltd.btu_classroom.feature.diagnostics.ReleaseDiagnosticsScreen
 import ge.usltd.btu_classroom.feature.home.HomeScreen
 import ge.usltd.btu_classroom.feature.more.MoreScreen
 import ge.usltd.btu_classroom.feature.onboarding.OnboardingScreen
@@ -344,6 +348,12 @@ private fun AuthenticatedShell(
   val navBackStackEntry by navController.currentBackStackEntryAsState()
   val currentDestination = navBackStackEntry?.destination
   val snackbarHostState = remember { SnackbarHostState() }
+  var releaseDiagnosticsOpened by remember { mutableStateOf(false) }
+
+  fun openDiagnostics() {
+    if (!BuildConfig.DEBUG) releaseDiagnosticsOpened = true
+    navController.navigate(DiagnosticsRoute) { launchSingleTop = true }
+  }
 
   LaunchedEffect(snackbarNotice) {
     if (!snackbarNotice.isNullOrBlank()) {
@@ -590,11 +600,7 @@ private fun AuthenticatedShell(
             composable<MoreRoute> {
               MoreScreen(
                 onOpenSettings = { navController.navigate(SettingsRoute) },
-                onOpenDiagnostics = {
-                  if (BuildConfig.DEBUG) {
-                    navController.navigate(DiagnosticsRoute)
-                  }
-                },
+                onOpenDiagnostics = ::openDiagnostics,
                 onRequestSignOut = viewModel::requestSignOut,
                 onRequestClearLocalData = viewModel::requestClearLocalData,
                 onOpenPortal = { url ->
@@ -642,11 +648,12 @@ private fun AuthenticatedShell(
                 onNavigateBack = { navController.popBackStack() },
                 onBackgroundSyncChanged = viewModel::setBackgroundSync,
                 onNotificationsEnabledChanged = viewModel::setNotificationsEnabled,
+                onOpenDiagnostics = ::openDiagnostics,
               )
             }
 
-            if (BuildConfig.DEBUG) {
-              composable<DiagnosticsRoute> {
+            composable<DiagnosticsRoute> {
+              if (BuildConfig.DEBUG) {
                 DiagnosticsScreen(
                   authState = authState,
                   telemetry = telemetry,
@@ -658,6 +665,17 @@ private fun AuthenticatedShell(
                   onClearLogs = viewModel::clearLogs,
                   onNavigateBack = { navController.popBackStack() },
                 )
+              } else if (releaseDiagnosticsOpened) {
+                DisposableEffect(Unit) {
+                  onDispose { releaseDiagnosticsOpened = false }
+                }
+                ReleaseDiagnosticsScreen(
+                  verification = telemetry.verificationStatus,
+                  lastHttpStatusCode = telemetry.lastHttpStatusCode,
+                  onNavigateBack = { navController.popBackStack() },
+                )
+              } else {
+                LaunchedEffect(Unit) { navController.popBackStack() }
               }
             }
           }

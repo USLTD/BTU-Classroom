@@ -63,6 +63,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import ge.usltd.btu_classroom.BuildConfig
 import ge.usltd.btu_classroom.R
+import ge.usltd.btu_classroom.feature.diagnostics.diagnosticsVersionGesture
 import ge.usltd.btu_classroom.core.preferences.AppLanguage
 import ge.usltd.btu_classroom.core.preferences.AppThemeMode
 import ge.usltd.btu_classroom.core.preferences.UserPreferences
@@ -80,6 +81,7 @@ fun SettingsScreen(
   onNavigateBack: () -> Unit,
   onBackgroundSyncChanged: (Boolean) -> Unit = {},
   onNotificationsEnabledChanged: (Boolean) -> Unit = {},
+  onOpenDiagnostics: (() -> Unit)? = null,
 ) {
   val context = LocalContext.current
   var systemNotificationsEnabled by remember(context) {
@@ -408,6 +410,7 @@ fun SettingsScreen(
               )
               Text(
                 text = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
+                modifier = Modifier.diagnosticsVersionGesture(onOpenDiagnostics),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
               )
