@@ -651,6 +651,7 @@ private fun AuthenticatedShell(
                   authState = authState,
                   telemetry = telemetry,
                   compatibilityEntries = compatibilityEntries,
+                  onReadSessionCookie = viewModel::readSessionCookieForDebug,
                   onVerifySession = viewModel::verifySession,
                   onCheckExpiry = viewModel::checkSessionExpiration,
                   onRefreshCourses = viewModel::refreshCourses,

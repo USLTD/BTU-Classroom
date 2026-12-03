@@ -44,6 +44,21 @@ jobs:
             echo "VERSION_NAME=1.0.${{ github.run_number }}" >> $GITHUB_ENV
           fi
 
+      - name: Run unit tests and lint
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug --continue
+
+      - name: Upload verification reports
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-verification
+          if-no-files-found: ignore
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/lint-results-debug.html
+            app/build/reports/lint-results-debug.xml
+
       - name: Build Debug APK
         run: |
           ./gradlew clean assembleDebug \

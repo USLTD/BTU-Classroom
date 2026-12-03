@@ -26,6 +26,8 @@ class BilingualPortalTest {
     assertEquals("/ge/student/me/courses", BtuRoutes.STUDENT_COURSES)
     assertEquals("/ge/login/oauth/", BtuRoutes.canonicalLocalePath("/en/login/oauth/"))
     assertEquals("/ge/student/me/courses", BtuRoutes.canonicalLocalePath("/en/student/me/courses"))
+    assertEquals("/ge/student/me/courses", BtuRoutes.canonicalLocalePath("/ka/student/me/courses"))
+    assertEquals("https://classroom.btu.edu.ge/en/student/me/schedule", BtuRoutes.forLocale("/ka/student/me/schedule", Locale.ENGLISH))
     assertEquals("/fr/student/me/courses", BtuRoutes.canonicalLocalePath("/fr/student/me/courses"))
   }
 
@@ -45,7 +47,7 @@ class BilingualPortalTest {
   }
 
   @Test fun bothPortalLanguagesEnforceOriginAndMutationGuards() {
-    for (language in listOf("ge", "en")) {
+    for (language in listOf("ge", "en", "ka")) {
       assertNull(BtuRoutes.resolveSafeBtuUrl("/$language/student/me/updBalance"))
       assertNull(BtuRoutes.resolveSafeBtuUrl("/$language/student/me/%75pdBalance"))
       assertNull(BtuRoutes.forLocale("/$language/student/me/updBalance", Locale.ENGLISH))

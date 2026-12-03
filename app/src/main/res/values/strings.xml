@@ -123,6 +123,13 @@
     <string name="diagnostics_compat_title">Module Compatibility Registry</string>
     <string name="diagnostics_auth_title">Auth &amp; Extension State</string>
     <string name="diagnostics_log_title">Sanitized Event Log</string>
+    <string name="diagnostics_cookie_absent">Not captured</string>
+    <string name="diagnostics_cookie_unverified">Not verified</string>
+    <string name="diagnostics_cookie_hide">Hide session cookie</string>
+    <string name="diagnostics_cookie_reveal">Reveal session cookie</string>
+    <string name="diagnostics_cookie_copy">Copy session cookie</string>
+    <string name="diagnostics_cookie_last_verified">Last verified: %1$s</string>
+    <string name="diagnostics_cookie_warning">This cookie can grant access to your account. Do not share it or paste it into a report.</string>
     <string name="action_verify_session">Verify Session</string>
     <string name="action_check_expiry">Check Expiry</string>
     <string name="action_clear_log">Clear</string>
