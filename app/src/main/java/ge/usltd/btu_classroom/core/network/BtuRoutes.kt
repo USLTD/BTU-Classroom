@@ -16,7 +16,7 @@ object BtuRoutes {
   const val STUDENT_EXAMS = "/ge/exams/list"
 
   private const val BLOCKED_UPDATE_BALANCE_PATH = "/ge/student/me/updBalance"
-  private val LOCALE_PREFIX = Regex("^/(?:ge|en)/", RegexOption.IGNORE_CASE)
+  private val LOCALE_PREFIX = Regex("^/(?:ge|en|ka)/", RegexOption.IGNORE_CASE)
 
   fun loginUrl(locale: Locale = GEORGIAN_PORTAL_LOCALE): String = requireNotNull(forLocale(LOGIN_INDEX, locale))
 

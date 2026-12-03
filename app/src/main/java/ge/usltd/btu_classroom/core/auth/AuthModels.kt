@@ -2,6 +2,7 @@ package ge.usltd.btu_classroom.core.auth
 
 import ge.usltd.btu_classroom.core.network.VerificationStatus
 import java.net.URI
+import java.time.Instant
 
 sealed interface AuthState {
   data object Unknown : AuthState
@@ -58,6 +59,8 @@ data class AuthTelemetryState(
   val googleLoginStatus: GoogleLoginStatus = GoogleLoginStatus.IDLE,
   val btuCallbackObserved: Boolean = false,
   val sessionCaptured: Boolean = false,
+  val cookieRevision: Long = 0L,
+  val lastVerifiedAt: Instant? = null,
   val verificationStatus: VerificationStatus = VerificationStatus.IDLE,
   val lastHttpStatusCode: Int? = null,
   val isOfflineFallback: Boolean = false,

@@ -378,7 +378,17 @@ class NativeScreensTest {
   @Test fun debugDiagnosticsRenderWithoutPrivateSessionValues() {
     compose.setContent {
       LocalizedTheme {
-        DiagnosticsScreen(AuthState.SignedOut, AuthTelemetryState(), emptyMap(), {}, {}, {}, {}, {})
+        DiagnosticsScreen(
+          authState = AuthState.SignedOut,
+          telemetry = AuthTelemetryState(),
+          compatibilityEntries = emptyMap(),
+          onReadSessionCookie = { null },
+          onVerifySession = {},
+          onCheckExpiry = {},
+          onRefreshCourses = {},
+          onClearLogs = {},
+          onNavigateBack = {},
+        )
       }
     }
     capture("diagnostics-en-light")

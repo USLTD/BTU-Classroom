@@ -92,6 +92,31 @@ class SessionManagerTest {
   }
 
   @Test
+  fun `cookie diagnostics expose presence and verified time without exposing the value`() = runTest {
+    val syntheticCookie = "synthetic_diagnostics_session"
+    assertFalse(manager.telemetry.value.sessionCaptured)
+    assertNull(manager.telemetry.value.lastVerifiedAt)
+    manager.onSessionReadyFromBrowser(syntheticCookie)
+    assertTrue(manager.telemetry.value.sessionCaptured)
+    assertNull(manager.telemetry.value.lastVerifiedAt)
+
+    server.enqueue(MockResponse().addHeader("Content-Type", "text/html").setBody(
+      """<table><thead><tr><th>კურსის დასახელება</th></tr></thead>
+        <tbody><tr><td><a href="/ge/student/me/course/index/12345">Algorithms</a></td></tr></tbody></table>""",
+    ))
+    val result = manager.verifyCurrentSession(onAuthenticatedReleaseBrowser = {})
+    assertEquals(VerificationStatus.AUTHENTICATED, result.status)
+    assertNotNull(manager.telemetry.value.lastVerifiedAt)
+    assertFalse(manager.telemetry.value.toString().contains(syntheticCookie))
+
+    manager.onSessionReadyFromBrowser("replacement_session")
+    assertNull(manager.telemetry.value.lastVerifiedAt)
+    manager.handleServerSessionExpired("Synthetic session expired")
+    assertFalse(manager.telemetry.value.sessionCaptured)
+    assertNull(manager.telemetry.value.lastVerifiedAt)
+  }
+
+  @Test
   fun `remote logout failure still clears local credentials and cache`() = runTest {
     preferences.setRememberLogin(true)
     preferences.saveEncryptedSession("active_session")

@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import ge.usltd.btu_classroom.BuildConfig
 import ge.usltd.btu_classroom.core.auth.SessionManager
 import ge.usltd.btu_classroom.core.auth.LocalCleanupException
 import ge.usltd.btu_classroom.core.database.CourseRepository
@@ -472,6 +473,12 @@ class MainViewModel @Inject constructor(
 
   fun consumeSnackbarNotice() {
     _snackbarNotice.value = null
+  }
+
+  internal fun readSessionCookieForDebug(): String? {
+    val diagnostics = telemetry.value
+    if (!BuildConfig.DEBUG || !diagnostics.sessionCaptured || diagnostics.isBusy) return null
+    return sessionManager.currentSessionValue()
   }
 
   fun clearLogs() {

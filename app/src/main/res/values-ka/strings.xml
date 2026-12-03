@@ -123,6 +123,13 @@
     <string name="diagnostics_compat_title">მოდულების თავსებადობის რეესტრი</string>
     <string name="diagnostics_auth_title">ავტორიზაციის და გაფართოების სტატუსი</string>
     <string name="diagnostics_log_title">უსაფრთხო მოვლენების ჟურნალი</string>
+    <string name="diagnostics_cookie_absent">არ არის მიღებული</string>
+    <string name="diagnostics_cookie_unverified">არ არის შემოწმებული</string>
+    <string name="diagnostics_cookie_hide">სესიის ქუქის დამალვა</string>
+    <string name="diagnostics_cookie_reveal">სესიის ქუქის ჩვენება</string>
+    <string name="diagnostics_cookie_copy">სესიის ქუქის კოპირება</string>
+    <string name="diagnostics_cookie_last_verified">ბოლო შემოწმება: %1$s</string>
+    <string name="diagnostics_cookie_warning">ამ ქუქით შესაძლებელია თქვენს ანგარიშზე წვდომა. ნუ გააზიარებთ და ნუ ჩასვამთ პრობლემის ანგარიშში.</string>
     <string name="action_verify_session">სესიის შემოწმება</string>
     <string name="action_check_expiry">ვადის შემოწმება</string>
     <string name="action_clear_log">გასუფთავება</string>

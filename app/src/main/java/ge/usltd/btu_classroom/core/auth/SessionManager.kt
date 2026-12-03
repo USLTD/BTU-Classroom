@@ -6,6 +6,7 @@ import ge.usltd.btu_classroom.core.network.VerificationResult
 import ge.usltd.btu_classroom.core.network.VerificationStatus
 import ge.usltd.btu_classroom.core.preferences.UserPreferencesStore
 import java.text.SimpleDateFormat
+import java.time.Instant
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
@@ -114,6 +115,8 @@ class SessionManager(
     _telemetry.update {
       it.copy(
         sessionCaptured = true,
+        cookieRevision = it.cookieRevision + 1,
+        lastVerifiedAt = null,
         verificationStatus = VerificationStatus.VERIFYING,
         isBusy = true,
       )
@@ -130,6 +133,7 @@ class SessionManager(
         _telemetry.update {
           it.copy(
             isBusy = false,
+            lastVerifiedAt = Instant.now(),
             verificationStatus = result.status,
             lastHttpStatusCode = result.httpStatusCode,
             isOfflineFallback = false,
@@ -176,6 +180,7 @@ class SessionManager(
           it.copy(
             isBusy = false,
             sessionCaptured = false,
+            lastVerifiedAt = null,
             verificationStatus = result.status,
             lastHttpStatusCode = result.httpStatusCode,
             isOfflineFallback = false,
@@ -275,6 +280,8 @@ class SessionManager(
     _telemetry.update {
       it.copy(
         sessionCaptured = true,
+        cookieRevision = it.cookieRevision + 1,
+        lastVerifiedAt = null,
         errorMessage = null,
       )
     }
@@ -290,6 +297,7 @@ class SessionManager(
     _telemetry.update {
       it.copy(
         sessionCaptured = false,
+        lastVerifiedAt = null,
         errorMessage = msg,
       )
     }
@@ -352,6 +360,7 @@ class SessionManager(
           it.copy(
             isBusy = false,
             sessionCaptured = true,
+            lastVerifiedAt = Instant.now(),
             verificationStatus = result.status,
             lastHttpStatusCode = result.httpStatusCode,
             isOfflineFallback = false,
@@ -370,6 +379,7 @@ class SessionManager(
           it.copy(
             isBusy = false,
             sessionCaptured = false,
+            lastVerifiedAt = null,
             verificationStatus = result.status,
             lastHttpStatusCode = result.httpStatusCode,
             isOfflineFallback = false,
@@ -424,6 +434,7 @@ class SessionManager(
     _telemetry.update {
       it.copy(
         sessionCaptured = false,
+        lastVerifiedAt = null,
         verificationStatus = VerificationStatus.UNAUTHENTICATED,
         isReauthPromptVisible = true,
         isOfflineFallback = false,
@@ -451,6 +462,8 @@ class SessionManager(
       _telemetry.update {
         it.copy(
           sessionCaptured = true,
+          cookieRevision = it.cookieRevision + 1,
+          lastVerifiedAt = Instant.now(),
           verificationStatus = VerificationStatus.AUTHENTICATED,
           isOfflineFallback = false,
           errorMessage = null,

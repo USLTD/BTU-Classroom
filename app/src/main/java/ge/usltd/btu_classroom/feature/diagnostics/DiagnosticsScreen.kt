@@ -69,7 +69,7 @@ import ge.usltd.btu_classroom.design.theme.ConsoleTextTimestamp
 
 /**
  * Debug-only Diagnostics screen exposing PageCompatibilityRegistry health
- * and redacted auth/HTTP telemetry. Never accessible in release builds and never logs raw secrets.
+ * and redacted auth/HTTP telemetry. Explicit local cookie reveal/copy never enters logs.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -77,6 +77,7 @@ fun DiagnosticsScreen(
   authState: AuthState,
   telemetry: AuthTelemetryState,
   compatibilityEntries: Map<BtuModuleId, ModuleCompatibilityEntry>,
+  onReadSessionCookie: () -> String?,
   onVerifySession: () -> Unit,
   onCheckExpiry: () -> Unit,
   onRefreshCourses: () -> Unit,
@@ -199,6 +200,7 @@ fun DiagnosticsScreen(
               TelemetryRow("GeckoView", telemetry.geckoInitStatus.label)
               TelemetryRow("Extension", telemetry.extensionInstallStatus.label)
               TelemetryRow("OAuth Stage", telemetry.googleLoginStatus.label)
+              SessionCookieDebugRow(telemetry = telemetry, onReadCookie = onReadSessionCookie)
               TelemetryRow("Verification", telemetry.verificationStatus.label)
               TelemetryRow("Last HTTP", telemetry.lastHttpStatusCode?.toString() ?: "None")
               TelemetryRow("Offline Mode", telemetry.isOfflineFallback.toString())
