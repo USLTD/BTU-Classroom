@@ -34,6 +34,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         release {
             if (releaseAbi != "universal") ndk { abiFilters += releaseAbi }
             isMinifyEnabled = true

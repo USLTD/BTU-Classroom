@@ -4,7 +4,7 @@ Unofficial Android client for [BTU Classroom](https://classroom.btu.edu.ge/ge/).
 
 ## Install
 
-Use the ARM64 APK from [Releases](https://github.com/USLTD/BTU-Classroom/releases) on an ARM64 Android device (Android 8 or later). Pre-releases are marked on GitHub. These APKs contain one copy of GeckoView for the target architecture; the universal debug APK contains four.
+Download the Release (ARM64) or Debug (universal) APK from [Releases](https://github.com/USLTD/BTU-Classroom/releases) for Android 8 or later. Each pre-release and stable release publishes both independently as soon as its build passes. Debug uses the `.debug` application ID suffix and can coexist with Release. Release contains one GeckoView architecture; Debug contains four. Tagged APKs use the persistent CI signing key.
 
 ## Build
 
@@ -12,7 +12,7 @@ Use JDK 25, Android SDK 37.2, and Build Tools 36.0.0. Set `ANDROID_HOME` or spec
 
 ```sh
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:lintRelease
-./gradlew :app:assembleRelease
+./gradlew :app:assembleDebug :app:assembleRelease
 ```
 
 On Windows, use `gradlew.bat`. Local release builds are unsigned. Release uses ARM64 by default. Set `-PreleaseAbi=universal` for all ABIs, or choose your device’s ABI.

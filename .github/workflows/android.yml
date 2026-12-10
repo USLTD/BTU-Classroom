@@ -13,12 +13,12 @@ permissions:
 
 concurrency:
   group: android-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
-  verify:
+  metadata:
+    name: Verify release metadata
     runs-on: ubuntu-latest
-    timeout-minutes: 35
     outputs:
       version: ${{ steps.release.outputs.version }}
       prerelease: ${{ steps.release.outputs.prerelease }}
@@ -26,117 +26,74 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-
       - name: Check pull request title
         if: github.event_name == 'pull_request'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: python3 tools/release.py check-title -- "$PR_TITLE"
-
       - name: Test release tooling
         run: python3 -m unittest discover -s tools
-
       - name: Read version and release notes
         if: github.ref_type == 'tag'
         id: release
         run: python3 tools/release.py notes "$GITHUB_REF_NAME" release-notes.md >> "$GITHUB_OUTPUT"
-
-      - uses: actions/setup-java@v4
+      - uses: actions/upload-artifact@v4
+        if: github.ref_type == 'tag'
         with:
-          distribution: temurin
-          java-version: '25'
-          cache: gradle
-
-      - name: Install Android SDK
-        run: sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0'
-
-      - name: Run Android checks
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:lintRelease --continue
-
-      - name: Upload verification reports
-        if: always() && !cancelled()
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-verification
-          if-no-files-found: ignore
-          path: |
-            app/build/reports/tests/testDebugUnitTest/
-            app/build/test-results/testDebugUnitTest/
-            app/build/reports/lint-results-*.html
-            app/build/reports/lint-results-*.xml
-
-      - name: Build optimized ARM64 APK
-        env:
-          RELEASE_VERSION: ${{ steps.release.outputs.version }}
-        run: |
-          args=()
-          if [[ -n "$RELEASE_VERSION" ]]; then
-            args+=("-PversionName=$RELEASE_VERSION" "-PversionCode=$GITHUB_RUN_NUMBER")
-          fi
-          ./gradlew :app:assembleRelease "${args[@]}"
-          mkdir -p release-output
-          cp app/build/outputs/apk/release/app-release-unsigned.apk release-output/
-          if [[ -n "$RELEASE_VERSION" ]]; then cp release-notes.md release-output/; fi
-
-      - name: Upload unsigned APK and release notes
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-release-unsigned
-          path: release-output/
+          name: release-notes
+          path: release-notes.md
+          overwrite: true
           if-no-files-found: error
 
-  publish:
+  prepare-release:
+    name: Create shared GitHub release
     if: github.ref_type == 'tag' && github.event_name == 'push'
-    needs: verify
+    needs: metadata
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment: android-release
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: android-release-unsigned
-          path: release-input
-
-      - name: Install signing tools
-        run: sdkmanager 'build-tools;36.0.0'
-
-      - name: Sign and verify the APK
-        env:
-          VERSION: ${{ needs.verify.outputs.version }}
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          : "${ANDROID_KEYSTORE_BASE64:?Configure the android-release environment secrets}"
-          : "${ANDROID_KEY_ALIAS:?Configure ANDROID_KEY_ALIAS}"
-          : "${ANDROID_STORE_PASSWORD:?Configure ANDROID_STORE_PASSWORD}"
-          : "${ANDROID_KEY_PASSWORD:?Configure ANDROID_KEY_PASSWORD}"
-          keystore="$(mktemp "$RUNNER_TEMP/android-keystore.XXXXXX")"
-          trap 'rm -f "$keystore"' EXIT
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
-          build_tools="$ANDROID_HOME/build-tools/36.0.0"
-          aligned="$RUNNER_TEMP/android-release-aligned.apk"
-          "$build_tools/zipalign" -f -P 16 4 release-input/app-release-unsigned.apk "$aligned"
-          mkdir -p dist
-          name="btu-classroom-$VERSION-arm64-v8a.apk"
-          "$build_tools/apksigner" sign --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" \
-            --ks-pass env:ANDROID_STORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
-            --out "dist/$name" "$aligned"
-          "$build_tools/apksigner" verify "dist/$name"
-          (cd dist && sha256sum "$name" > "$name.sha256")
-
-      - name: Publish GitHub release
+          name: release-notes
+      - name: Create or validate published release
         env:
           GH_TOKEN: ${{ github.token }}
-          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+          PRERELEASE: ${{ needs.metadata.outputs.prerelease }}
         run: |
-          flags=()
-          if [[ "$PRERELEASE" == true ]]; then
-            flags+=(--prerelease --latest=false)
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease > release.json; then
+            jq -e --argjson pre "$PRERELEASE" '.isDraft == false and .isPrerelease == $pre' release.json
+          else
+            flags=()
+            if [[ "$PRERELEASE" == true ]]; then
+              flags+=(--prerelease --latest=false)
+            else
+              flags+=(--latest)
+            fi
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "$GITHUB_REF_NAME" --notes-file release-notes.md "${flags[@]}"
           fi
-          gh release create "$GITHUB_REF_NAME" dist/*.apk dist/*.sha256 \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" \
-            --notes-file release-input/release-notes.md "${flags[@]}"
+
+  debug:
+    name: Debug
+    needs: [metadata, prepare-release]
+    if: "!cancelled() && needs.metadata.result == 'success' && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped')"
+    permissions:
+      contents: write
+    uses: ./.github/workflows/android-variant.yml
+    with:
+      variant: debug
+      version: ${{ needs.metadata.outputs.version }}
+      publish: ${{ github.ref_type == 'tag' && github.event_name == 'push' }}
+
+  release:
+    name: Release
+    needs: [metadata, prepare-release]
+    if: "!cancelled() && needs.metadata.result == 'success' && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped')"
+    permissions:
+      contents: write
+    uses: ./.github/workflows/android-variant.yml
+    with:
+      variant: release
+      version: ${{ needs.metadata.outputs.version }}
+      publish: ${{ github.ref_type == 'tag' && github.event_name == 'push' }}
