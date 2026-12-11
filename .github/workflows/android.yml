@@ -57,106 +57,32 @@ jobs:
           overwrite: true
           if-no-files-found: error
 
-  prepare-release:
-    name: Create shared GitHub release
-    if: needs.metadata.outputs.release_tag != ''
-    needs: metadata
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: release-notes
-      - name: Create or validate published release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PRERELEASE: ${{ needs.metadata.outputs.prerelease }}
-          RELEASE_TAG: ${{ needs.metadata.outputs.release_tag }}
-          TARGET: ${{ needs.metadata.outputs.target }}
-        run: |
-          set -euo pipefail
-          if actual="$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha 2>/dev/null)"; then
-            test "$actual" = "$TARGET"
-          elif [[ "$RELEASE_TAG" != ci-* ]]; then
-            echo "Version tag does not resolve to a commit" >&2
-            exit 1
-          fi
-          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease > release.json; then
-            jq -e --argjson pre "$PRERELEASE" '.isDraft == false and .isPrerelease == $pre' release.json
-          else
-            flags=()
-            if [[ "$PRERELEASE" == true ]]; then
-              flags+=(--prerelease --latest=false)
-            else
-              flags+=(--latest)
-            fi
-            if [[ "$RELEASE_TAG" == ci-* ]]; then
-              flags+=(--target "$TARGET")
-            else
-              flags+=(--verify-tag)
-            fi
-            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
-              --title "$RELEASE_TAG" --notes-file release-notes.md "${flags[@]}"
-          fi
-          actual="$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)"
-          test "$actual" = "$TARGET"
-          cp release-notes.md CHANGELOG.md
-          gh release upload "$RELEASE_TAG" CHANGELOG.md --repo "$GITHUB_REPOSITORY" --clobber
-
   debug:
     name: Debug
-    needs: [metadata, prepare-release]
-    if: "!cancelled() && needs.metadata.result == 'success' && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped')"
+    needs: metadata
     permissions:
       contents: write
     uses: ./.github/workflows/android-variant.yml
+    secrets: inherit
     with:
       variant: debug
       version: ${{ needs.metadata.outputs.version }}
       publish: ${{ needs.metadata.outputs.release_tag != '' }}
       release_tag: ${{ needs.metadata.outputs.release_tag }}
+      prerelease: ${{ needs.metadata.outputs.prerelease == 'true' }}
+      target: ${{ needs.metadata.outputs.target }}
 
   release:
     name: Release
-    needs: [metadata, prepare-release]
-    if: "!cancelled() && needs.metadata.result == 'success' && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped')"
+    needs: metadata
     permissions:
       contents: write
     uses: ./.github/workflows/android-variant.yml
+    secrets: inherit
     with:
       variant: release
       version: ${{ needs.metadata.outputs.version }}
       publish: ${{ needs.metadata.outputs.release_tag != '' }}
       release_tag: ${{ needs.metadata.outputs.release_tag }}
-
-  update-manifest:
-    name: Publish update manifest
-    needs: [metadata, prepare-release, debug, release]
-    if: "!cancelled() && needs.metadata.outputs.release_tag != '' && needs.prepare-release.result == 'success'"
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Generate latest.json from published signed APKs
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ needs.metadata.outputs.release_tag }}
-          VERSION: ${{ needs.metadata.outputs.version }}
-          TARGET: ${{ needs.metadata.outputs.target }}
-        run: |
-          set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" > release.json
-          mkdir -p checksums
-          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.apk.sha256' --dir checksums
-          python3 tools/apk_metadata.py manifest release.json "$VERSION" "$GITHUB_RUN_NUMBER" "$TARGET" "$GITHUB_REPOSITORY" checksums latest.json
-          gh release upload "$RELEASE_TAG" latest.json --repo "$GITHUB_REPOSITORY" --clobber
-      - uses: actions/upload-artifact@v4
-        with:
-          name: update-manifest
-          path: latest.json
-          overwrite: true
-          if-no-files-found: error
+      prerelease: ${{ needs.metadata.outputs.prerelease == 'true' }}
+      target: ${{ needs.metadata.outputs.target }}

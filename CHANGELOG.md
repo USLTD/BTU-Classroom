@@ -20,6 +20,9 @@
 
 ### Fixed
 
+- Publish only after at least one complete signed APK variant is verified; serialize release uploads and refresh the update manifest as each variant succeeds.
+- Forward repository signing secrets into reusable workflows and diagnose missing signing configuration before attempting APK signing.
+
 - Verify signing, APK alignment, package ID, version and native ABI contents before publication; explicitly distinguish intermediate APKs from installable signed artifacts.
 
 - Recognize explicit empty examination pages and additional academic-card transcript sections in both languages.

@@ -17,6 +17,12 @@ on:
         required: false
         type: string
         default: ''
+      prerelease:
+        type: boolean
+        default: true
+      target:
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -66,16 +72,31 @@ jobs:
           overwrite: true
           if-no-files-found: error
 
-  publish:
-    name: Sign and publish
+  sign:
+    name: Sign and verify
     if: inputs.publish
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: android-release
     permissions:
-      contents: write
+      contents: read
     steps:
+      - name: Check signing configuration
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=()
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEY_ALIAS ANDROID_STORE_PASSWORD ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then missing+=("$name"); fi
+          done
+          if (( ${#missing[@]} )); then
+            echo "::error::Missing signing secrets: ${missing[*]}. Configure the android-release environment or repository Actions secrets."
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -97,11 +118,6 @@ jobs:
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: bash tools/sign-apks.sh "$VARIANT" "$VERSION"
-      - name: Upload signed variant to GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.release_tag }}
-        run: gh release upload "${RELEASE_TAG:?Missing release tag}" dist/*.apk dist/*.sha256 --repo "$GITHUB_REPOSITORY" --clobber
       - name: Upload signed workflow artifact
         uses: actions/upload-artifact@v4
         with:
@@ -109,3 +125,35 @@ jobs:
           path: dist/
           overwrite: true
           if-no-files-found: error
+
+  publish:
+    name: Publish verified APKs
+    if: inputs.publish
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    concurrency:
+      group: android-publish-${{ inputs.release_tag }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-${{ inputs.variant }}-signed
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+      - name: Create or extend release with verified assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VARIANT: ${{ inputs.variant }}
+          VERSION: ${{ inputs.version }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          PRERELEASE: ${{ inputs.prerelease }}
+          TARGET: ${{ inputs.target }}
+        run: bash tools/publish-apks.sh
