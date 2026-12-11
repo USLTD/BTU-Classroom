@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Recognize verified English course, score, resource, timetable, program, statement, rating and academic-card structures while retaining canonical native fetch routes.
+- Recognize explicit empty examination pages and additional academic-card transcript sections in both languages.
+- Centralize observed interface label aliases and isolate academic-card parsing; add synthetic regression fixtures.
+
 ## [0.1.0-rc.1]
 
 - First public release candidate for the native client. Read courses, grades, schedules, exams, and academic records, with offline access to previously synced data.

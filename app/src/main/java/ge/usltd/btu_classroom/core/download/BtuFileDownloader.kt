@@ -240,7 +240,7 @@ class BtuFileDownloader(
     if (rawUri.rawQuery != null || rawUri.rawFragment != null || rawUri.rawUserInfo != null) return null
     val rawPath = rawUri.rawPath ?: return null
     val extension = when {
-      SYLLABUS_PATH.matches(rawPath) -> "pdf"
+      SYLLABUS_PATH.matches(BtuRoutes.canonicalLocalePath(rawPath)) -> "pdf"
       UPLOAD_PATH.matches(rawPath) -> rawPath.substringAfterLast('.').lowercase(Locale.ROOT)
       else -> return null
     }
