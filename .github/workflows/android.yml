@@ -76,6 +76,12 @@ jobs:
           TARGET: ${{ needs.metadata.outputs.target }}
         run: |
           set -euo pipefail
+          if actual="$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha 2>/dev/null)"; then
+            test "$actual" = "$TARGET"
+          elif [[ "$RELEASE_TAG" != ci-* ]]; then
+            echo "Version tag does not resolve to a commit" >&2
+            exit 1
+          fi
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease > release.json; then
             jq -e --argjson pre "$PRERELEASE" '.isDraft == false and .isPrerelease == $pre' release.json
           else
@@ -95,6 +101,8 @@ jobs:
           fi
           actual="$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)"
           test "$actual" = "$TARGET"
+          cp release-notes.md CHANGELOG.md
+          gh release upload "$RELEASE_TAG" CHANGELOG.md --repo "$GITHUB_REPOSITORY" --clobber
 
   debug:
     name: Debug

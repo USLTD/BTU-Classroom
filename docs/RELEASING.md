@@ -9,11 +9,11 @@ The Android workflow runs Debug and Release build variants independently. GitHub
 | Newly created version tag with prerelease suffix | Versioned prerelease | `v0.1.0-rc.2` |
 | Pull request or manual workflow run | Verification artifacts only | Local development version |
 
-Generated `ci-*` tags do not match the version-tag trigger. Main push runs have independent concurrency groups; a newer push does not cancel an older push. Rerunning the same run uses its existing release tag and version code. The base version for automatic prereleases is the most recent reachable valid version tag, or the application's default version if none exists.
+Generated `ci-*` tags do not match the version-tag trigger. Main push runs have independent concurrency groups; a newer push does not cancel an older push. Rerunning the same run uses its existing release tag and version code. The base version for automatic prereleases is the application default version in the checked-out source, so later tags cannot change the version name on a rerun.
 
 ## Changelog
 
-Each published release has generated Markdown release notes and a `release-notes` workflow artifact. Push prereleases include the commits introduced by that push and the curated Unreleased section when present. Version tags include commits since the previous reachable version tag plus the exact version section from CHANGELOG.md, or Unreleased highlights if that section is absent. If the previous push boundary is unavailable, the generator falls back to the previous version tag. The generated list is capped at 100 commits, with an explicit omission notice.
+Each published release has generated Markdown release notes, a downloadable `CHANGELOG.md` asset, and a `release-notes` workflow artifact. Push prereleases include the commits introduced by that push and the curated Unreleased section when present. Version tags include commits since the previous reachable version tag plus the exact version section from CHANGELOG.md, or Unreleased highlights if that section is absent. If the previous push boundary is unavailable, the generator falls back to the previous version tag. The generated list is capped at 100 commits, with an explicit omission notice.
 
 Keep CHANGELOG.md updated for curated highlights. Move the relevant entries from Unreleased to a version heading before a formal release when possible. The workflow does not commit generated files back to main, avoiding recursive builds.
 

@@ -6,20 +6,21 @@
 
 - Publish a uniquely tagged prerelease on each push to main, with an automatically generated changelog of the pushed commits.
 - Publish stable releases only from newly created stable version tags; preserve explicit versioned release candidates.
-- Include curated highlights and generated commit history in release notes, and keep both APK variants independently publishable.
+- Include curated highlights and generated commit history in release notes and a downloadable changelog; keep both APK variants independently publishable.
+
+- Add a separate, searchable All courses screen with offline snapshots and verified official course links.
+- Recognize verified English course, score, resource, timetable, program, statement, rating and academic-card structures while retaining canonical native fetch routes.
+
+### Changed
+
+- Isolate variable assessment parsing and test differing component counts, missing limits, duplicate labels, zero scores and authoritative totals.
+- Centralize observed interface label aliases and isolate academic-card parsing; add synthetic regression fixtures.
 
 ### Fixed
 
-- Remove the redundant Foojay Gradle resolver and retry dependency-resolution failures in CI.
-
-- Isolate variable assessment parsing and test differing component counts, missing limits, duplicate labels, zero scores and authoritative totals.
-- Use the runner's installed Android SDK command-line tools directly.
-
-- Add a separate, searchable All courses screen with offline snapshots and verified official course links.
-
-- Recognize verified English course, score, resource, timetable, program, statement, rating and academic-card structures while retaining canonical native fetch routes.
 - Recognize explicit empty examination pages and additional academic-card transcript sections in both languages.
-- Centralize observed interface label aliases and isolate academic-card parsing; add synthetic regression fixtures.
+- Remove the redundant Foojay Gradle resolver and retry dependency-resolution failures in CI.
+- Use the runner's installed Android SDK command-line tools directly.
 
 ## [0.1.0-rc.1]
 

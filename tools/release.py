@@ -125,14 +125,12 @@ def main():
         is_preview = args.command == "preview"
         if is_preview:
             baseline = nearest_version_tag()
-            if baseline:
-                base_version, _ = parse_tag(baseline)
-            else:
-                build = Path("app/build.gradle.kts").read_text(encoding="utf-8")
-                match = re.search(r'versionName"\)\.orElse\("([^"]+)"\)', build)
-                if not match:
-                    raise ValueError("Cannot determine the default application version")
-                base_version = match.group(1)
+            # Derive the version from the checked-out source, not mutable tag history.
+            build = Path("app/build.gradle.kts").read_text(encoding="utf-8")
+            match = re.search(r'versionName"\)\.orElse\("([^"]+)"\)', build)
+            if not match:
+                raise ValueError("Cannot determine the default application version")
+            base_version = match.group(1)
             version, tag = preview_version(args.run_number, base_version)
             prerelease = True
             baseline = push_baseline(args.before, baseline)
