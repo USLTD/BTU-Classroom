@@ -22,7 +22,7 @@ mkdir -p dist
 for abi in arm64-v8a armeabi-v7a x86 x86_64 universal; do
   name="btu-classroom-$version-$variant-$abi.apk"
   "$build_tools/zipalign" -f -P 16 4 "release-input/$variant-$abi.apk" "$aligned"
-  "$build_tools/apksigner" sign --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" \
+  "$build_tools/apksigner" sign --v4-signing-enabled false --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" \
     --ks-pass env:ANDROID_STORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
     --out "dist/$name" "$aligned"
   "$build_tools/apksigner" verify --verbose --print-certs "dist/$name"

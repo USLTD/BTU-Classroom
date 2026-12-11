@@ -19,16 +19,16 @@ Keep CHANGELOG.md updated for curated highlights. Move the relevant entries from
 
 ## Signing and publication
 
-1. Configure the `android-release` GitHub environment with `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_STORE_PASSWORD`, and `ANDROID_KEY_PASSWORD`. Allow deployments from main and version tags. Never commit the keystore.
+1. Configure either the repository Actions secrets or the `android-release` GitHub environment with `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_STORE_PASSWORD`, and `ANDROID_KEY_PASSWORD`. Allow deployments from main and version tags. Never commit the keystore.
 2. Test live sign-in and session recovery before creating a stable version tag.
 3. Push main for automatic prereleases. To cut a stable release, create and push a new stable version tag.
-4. The shared release is created first, pinned to the checked-out commit. Debug and Release each build, sign, verify application ID and upload APK and SHA-256 checksum independently. If one fails, the other remains available; rerun failed jobs. If both fail, the release may exist without APK assets.
+4. Debug and Release build and sign independently. Only after one variant has all five signed, verified APKs does its serialized publication job create a draft with those APKs, checksums and changelog, generate and upload the manifest, then publish. The other successful variant extends that release and refreshes the manifest. If both builds or signing jobs fail, no release is created. If upload fails before initial publication, the draft remains unpublished and can be retried. Never replace a published APK with different bytes under the same name; use a new version.
 5. Keep GitHub release immutability disabled because the assets are added independently.
 
 Both Debug and Release publish five standalone APKs: arm64-v8a, armeabi-v7a, x86, x86_64, and universal. Debug has a .debug application ID suffix; Release is optimized. Local builds default to the previous ABI settings; use -PciAbiSplits=true to generate all five outputs. Published builds use the persistent CI signing key and workflow run number as version code. Local builds use the default development identifiers and ordinary Debug signing key. Keep the signing key backed up.
 
 ## Update metadata
 
-Each published release includes `latest.json` (schema version 1), listing the version, version code, tag, commit, prerelease flag, completeness flag, and published APK variant, ABI, application ID, download URL, size and SHA-256. It is generated after the two independent publishing jobs finish, includes only published APK/checksum pairs, and may be partial if one job fails. Stable clients can use `https://github.com/USLTD/BTU-Classroom/releases/latest/download/latest.json`; development clients must select a prerelease tag (GitHub's latest endpoint excludes prereleases).
+Each published release includes `latest.json` (schema version 1), listing the version, version code, tag, commit, prerelease flag, completeness flag, and published APK variant, ABI, application ID, download URL, size and SHA-256. It is generated before the first publication and refreshed after the second successful variant uploads. It includes only verified uploaded APK/checksum pairs and may be partial if one job fails. Stable clients can use `https://github.com/USLTD/BTU-Classroom/releases/latest/download/latest.json`; development clients must select a prerelease tag (GitHub's latest endpoint excludes prereleases).
 
 Only signed GitHub Release assets or `android-*-signed` workflow artifacts are intended for installation. Intermediate APKs are not distributable (Release is unsigned; Debug uses a temporary key). The signing job checks signatures, 16 KiB ZIP alignment, ABI contents, package ID and version for every APK. Existing installs signed by a different key require a backup and uninstall before installing a published APK; no signature checks are bypassed.
