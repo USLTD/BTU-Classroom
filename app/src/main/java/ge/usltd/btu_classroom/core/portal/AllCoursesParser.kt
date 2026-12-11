@@ -3,7 +3,6 @@ package ge.usltd.btu_classroom.core.portal
 import ge.usltd.btu_classroom.core.network.BtuRoutes
 import ge.usltd.btu_classroom.core.parsing.ParseResult
 import org.jsoup.nodes.Document
-import java.net.URI
 
 /**
  * The unfiltered My Courses page has two leading status cells under a single
@@ -14,7 +13,6 @@ internal object AllCoursesParser {
   private val headings = listOf("კოდი", "კურსის დასახელება", "კრედიტის ტიპი", "ქულა", "მინ. კრედ", "კრედ")
   private val englishHeadings = listOf("Code", "Course Name", "Credit Type", "Pts", "Min. Credit", "Credits")
   private val columns = listOf("კურსის დასახელება", "კოდი", "კრედიტის ტიპი", "ქულა", "მინ. კრედ", "კრედ")
-  private val coursePath = Regex("/ge/student/me/course/index/\\d+/?")
 
   fun parse(document: Document): ParseResult<PortalContent> {
     val main = document.selectFirst(".col-md-18") ?: return unsupported("All-courses content was not found")
@@ -42,7 +40,7 @@ internal object AllCoursesParser {
         ?: return unsupported("All-courses row lacks a unique course link")
       val title = PortalMarkup.normalize(anchor.text())
       val code = PortalMarkup.normalize(cells[2].text())
-      val link = verifiedCourseUrl(anchor.attr("href"))
+      val link = BtuRoutes.verifiedCourseIndexUrl(anchor.attr("href"))
       if (title.isBlank() || code.isBlank() || link == null) {
         return unsupported("All-courses row has invalid course identity")
       }
@@ -54,14 +52,6 @@ internal object AllCoursesParser {
       title = "ჩემი კურსები",
       sections = listOf(PortalSection(columns = columns, rows = rows)),
     ))
-  }
-
-  fun verifiedCourseUrl(href: String): String? {
-    val url = BtuRoutes.resolveSafeBtuUrl(href) ?: return null
-    val uri = URI(url)
-    if (uri.rawQuery != null) return null
-    val path = BtuRoutes.canonicalLocalePath(uri.rawPath ?: return null)
-    return (BtuRoutes.BASE_ORIGIN + path.trimEnd('/')).takeIf { coursePath.matches(path) }
   }
 
   private fun unsupported(reason: String) = ParseResult.UnsupportedStructure(reason)

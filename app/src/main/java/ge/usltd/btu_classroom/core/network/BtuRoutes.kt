@@ -16,6 +16,7 @@ object BtuRoutes {
   const val STUDENT_EXAMS = "/ge/exams/list"
 
   private const val BLOCKED_UPDATE_BALANCE_PATH = "/ge/student/me/updBalance"
+  private val COURSE_INDEX_PATH = Regex("/ge/student/me/course/index/\\d+/?")
   private val LOCALE_PREFIX = Regex("^/(?:ge|en|ka)/", RegexOption.IGNORE_CASE)
 
   fun loginUrl(locale: Locale = GEORGIAN_PORTAL_LOCALE): String = requireNotNull(forLocale(LOGIN_INDEX, locale))
@@ -25,6 +26,16 @@ object BtuRoutes {
   fun scheduleUrl(locale: Locale = GEORGIAN_PORTAL_LOCALE): String = requireNotNull(forLocale(STUDENT_SCHEDULE, locale))
 
   fun logoutUrl(): String = "$BASE_ORIGIN$LOGIN_LOGOUT"
+
+  /** Canonical native route for an observed course link, after strict origin validation. */
+  fun verifiedCourseIndexUrl(href: String): String? {
+    val safeUrl = resolveSafeBtuUrl(href) ?: return null
+    val uri = URI(safeUrl)
+    if (uri.rawQuery != null) return null
+    val path = canonicalLocalePath(uri.rawPath ?: return null)
+    if (!COURSE_INDEX_PATH.matches(path)) return null
+    return BASE_ORIGIN + path.trimEnd('/')
+  }
 
   fun courseDetailPath(courseId: String): String {
     val cleanId = courseId.trim().trim('/')

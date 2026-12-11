@@ -275,29 +275,8 @@ class SelectedCoursesParser : BtuPageParser<SelectedCoursesPageData> {
     return allRows.drop(1).filter { it.select("> td").isNotEmpty() }
   }
 
-  private fun isCourseDetailHref(href: String?): Boolean {
-    if (href.isNullOrBlank()) return false
-    val lower = href.lowercase()
-    return lower.contains("/ge/student/me/course/index/") ||
-      lower.contains("/ge/student/course/") ||
-      lower.contains("/ge/student/me/courses/") ||
-      lower.contains("/course/index/")
-  }
-
-  private fun sanitizeDetailPath(rawHref: String?): String? {
-    if (rawHref.isNullOrBlank()) return null
-    val safeUrl = BtuRoutes.resolveSafeBtuUrl(rawHref) ?: return null
-    return try {
-      val uri = URI(safeUrl)
-      val path = BtuRoutes.canonicalLocalePath(uri.rawPath ?: return null)
-      if (!isCourseDetailHref(path)) return null
-      if (!Regex("/ge/student/me/course/index/\\d+/?").matches(path)) return null
-      if (uri.rawQuery != null) return null
-      path
-    } catch (_: Exception) {
-      null
-    }
-  }
+  private fun sanitizeDetailPath(rawHref: String?): String? =
+    rawHref?.let(BtuRoutes::verifiedCourseIndexUrl)?.let { URI(it).rawPath }
 
   private fun extractCourseId(
     rawHref: String?,
