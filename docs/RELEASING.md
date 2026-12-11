@@ -9,7 +9,7 @@ The Android workflow runs Debug and Release build variants independently. GitHub
 | Newly created version tag with prerelease suffix | Versioned prerelease | `v0.1.0-rc.2` |
 | Pull request or manual workflow run | Verification artifacts only | Local development version |
 
-Generated `ci-*` tags do not match the version-tag trigger. Main push runs have independent concurrency groups; a newer push does not cancel an older push. Rerunning the same run uses its existing release tag and version code. The base version for automatic prereleases is the application default version in the checked-out source, so later tags cannot change the version name on a rerun.
+Release titles always display the application version with a `v` prefix (for example `v0.1.0-dev.23`), rather than the internal CI tag. Generated `ci-*` tags do not match the version-tag trigger. Main push runs have independent concurrency groups; a newer push does not cancel an older push. Rerunning the same run uses its existing release tag and version code. The base version for automatic prereleases is the application default version in the checked-out source, so later tags cannot change the version name on a rerun.
 
 ## Changelog
 

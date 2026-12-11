@@ -67,7 +67,8 @@ elif args[:2] == ["release", "view"]:
 elif args[:2] == ["release", "create"]:
     if state is not None or "--draft" not in args:
         sys.exit(1)
-    state = {"draft": True, "prerelease": "--prerelease" in args, "assets": [], "next_id": 0}
+    state = {"draft": True, "prerelease": "--prerelease" in args, "assets": [], "next_id": 0,
+             "title": args[args.index("--title") + 1]}
     save()
     upload(args[3:args.index("--repo")])
 elif args[:2] == ["release", "upload"]:
@@ -136,6 +137,7 @@ class PublicationTest(unittest.TestCase):
         self.assets("release")
         self.assert_success(self.publish("release"))
         self.assertFalse(self.state()["draft"])
+        self.assertEqual(self.state()["title"], "v" + VERSION)
         self.assertEqual(len(self.manifest()["files"]), 5)
         self.assertFalse(self.manifest()["complete"])
         self.assets("debug")

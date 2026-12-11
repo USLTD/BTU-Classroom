@@ -25,6 +25,8 @@
 
 ### Fixed
 
+- Display semantic application versions as GitHub release titles instead of internal CI tag names.
+
 - Recognize the selected-courses credit-total footer observed in both portal languages instead of rejecting an otherwise valid snapshot.
 - Show truthful cache status and an All courses fallback on selected-course refresh failure.
 

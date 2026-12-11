@@ -31,7 +31,7 @@ elif [[ "$RELEASE_TAG" != ci-* ]]; then
 fi
 
 if ! gh release view "$RELEASE_TAG" --repo "$repo" --json databaseId,isDraft,isPrerelease,targetCommitish > release-view.json; then
-  flags=(--draft --title "$RELEASE_TAG" --notes-file release-notes.md)
+  flags=(--draft --title "v$VERSION" --notes-file release-notes.md)
   if [[ "$PRERELEASE" == true ]]; then flags+=(--prerelease); fi
   if [[ "$RELEASE_TAG" == ci-* ]]; then
     flags+=(--target "$TARGET")
