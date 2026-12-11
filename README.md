@@ -4,7 +4,7 @@ Unofficial Android client for [BTU Classroom](https://classroom.btu.edu.ge/ge/).
 
 ## Install
 
-Download the Release (ARM64) or Debug (universal) APK from [Releases](https://github.com/USLTD/BTU-Classroom/releases) for Android 8 or later. Each pre-release and stable release publishes both independently as soon as its build passes. Debug uses the `.debug` application ID suffix and can coexist with Release. Release contains one GeckoView architecture; Debug contains four. Tagged APKs use the persistent CI signing key.
+Download the Release (ARM64) or Debug (universal) APK from [Releases](https://github.com/USLTD/BTU-Classroom/releases) for Android 8 or later. Each pre-release and stable release publishes both independently as soon as its build passes. Debug uses the `.debug` application ID suffix and can coexist with Release. Release contains one GeckoView architecture; Debug contains four. All published APKs use the persistent CI signing key. Every push to main creates a uniquely tagged development prerelease with generated changelog notes. Stable releases are published only when a new stable version tag is pushed.
 
 ## Build
 

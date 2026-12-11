@@ -1,11 +1,28 @@
 # Releasing
 
-The Android workflow runs Debug and Release independently using a shared reusable workflow. Pushes to main and pull requests produce separate build artifacts and verification reports. Debug is universal, debuggable, and uses the `.debug` application ID suffix; Release is optimized, unsigned locally, and ARM64 by default.
+The Android workflow runs Debug and Release build variants independently. GitHub release type is separate from build variant.
 
-1. Test live sign-in and session recovery on a real device before cutting a stable release.
-2. Add a matching, nonempty heading to `CHANGELOG.md`, such as `## [0.1.0]`. The workflow uses that section for the release notes.
-3. Configure the `android-release` GitHub environment with `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_STORE_PASSWORD`, and `ANDROID_KEY_PASSWORD`. Use the same key for every published upgrade, including Debug. Never commit the keystore or send it in chat.
-4. Tag the verified commit and push the tag. A suffix such as `v0.1.0-rc.1` creates a pre-release; `v0.1.0` creates a stable release. The release is published first, then each variant signs, verifies its APK and application ID, and uploads its APK and SHA-256 checksum independently. Neither variant waits for the other. If one fails, the successful variant remains available; rerun the failed jobs after correcting the failure.
-5. Keep GitHub release immutability disabled for this incremental publishing model. A draft or immutable release would prevent immediate public downloads or later uploads.
+| Trigger | Publication | Version |
+| --- | --- | --- |
+| Push to main | Unique prerelease, never latest | `ci-<run number>` / `<base>-dev.<run number>` |
+| Newly created stable version tag | Stable release | `v0.1.0` |
+| Newly created version tag with prerelease suffix | Versioned prerelease | `v0.1.0-rc.2` |
+| Pull request or manual workflow run | Verification artifacts only | Local development version |
 
-Tagged version codes use the shared workflow run number; both variants use the same version name and code. Local builds use the default development identifiers and Debug's normal development signing key, which may differ from the published Debug certificate. Back up the publishing key securely to preserve upgrade compatibility.
+Generated `ci-*` tags do not match the version-tag trigger. Main push runs have independent concurrency groups; a newer push does not cancel an older push. Rerunning the same run uses its existing release tag and version code. The base version for automatic prereleases is the most recent reachable valid version tag, or the application's default version if none exists.
+
+## Changelog
+
+Each published release has generated Markdown release notes and a `release-notes` workflow artifact. Push prereleases include the commits introduced by that push and the curated Unreleased section when present. Version tags include commits since the previous reachable version tag plus the exact version section from CHANGELOG.md, or Unreleased highlights if that section is absent. If the previous push boundary is unavailable, the generator falls back to the previous version tag. The generated list is capped at 100 commits, with an explicit omission notice.
+
+Keep CHANGELOG.md updated for curated highlights. Move the relevant entries from Unreleased to a version heading before a formal release when possible. The workflow does not commit generated files back to main, avoiding recursive builds.
+
+## Signing and publication
+
+1. Configure the `android-release` GitHub environment with `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_STORE_PASSWORD`, and `ANDROID_KEY_PASSWORD`. Allow deployments from main and version tags. Never commit the keystore.
+2. Test live sign-in and session recovery before creating a stable version tag.
+3. Push main for automatic prereleases. To cut a stable release, create and push a new stable version tag.
+4. The shared release is created first, pinned to the checked-out commit. Debug and Release each build, sign, verify application ID and upload APK and SHA-256 checksum independently. If one fails, the other remains available; rerun failed jobs. If both fail, the release may exist without APK assets.
+5. Keep GitHub release immutability disabled because the assets are added independently.
+
+Debug is universal and has a .debug application ID suffix. Release is optimized and ARM64 by default. Published builds use the persistent CI signing key and workflow run number as version code. Local builds use the default development identifiers and ordinary Debug signing key. Keep the signing key backed up.

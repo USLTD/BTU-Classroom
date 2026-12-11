@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- Publish a uniquely tagged prerelease on each push to main, with an automatically generated changelog of the pushed commits.
+- Publish stable releases only from newly created stable version tags; preserve explicit versioned release candidates.
+- Include curated highlights and generated commit history in release notes, and keep both APK variants independently publishable.
+
+### Fixed
+
+- Remove the redundant Foojay Gradle resolver and retry dependency-resolution failures in CI.
+
 - Isolate variable assessment parsing and test differing component counts, missing limits, duplicate labels, zero scores and authoritative totals.
 - Use the runner's installed Android SDK command-line tools directly.
 

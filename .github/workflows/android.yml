@@ -12,8 +12,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+  group: android-${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'push' && github.ref_type == 'branch' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   metadata:
@@ -22,10 +22,13 @@ jobs:
     outputs:
       version: ${{ steps.release.outputs.version }}
       prerelease: ${{ steps.release.outputs.prerelease }}
+      release_tag: ${{ steps.release.outputs.release_tag }}
+      target: ${{ steps.release.outputs.target }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Check pull request title
         if: github.event_name == 'pull_request'
         env:
@@ -33,12 +36,21 @@ jobs:
         run: python3 tools/release.py check-title -- "$PR_TITLE"
       - name: Test release tooling
         run: python3 -m unittest discover -s tools
-      - name: Read version and release notes
-        if: github.ref_type == 'tag'
+      - name: Generate release metadata and changelog
+        if: github.event_name == 'push' && !github.event.deleted && (github.ref == 'refs/heads/main' || (github.ref_type == 'tag' && github.event.created))
         id: release
-        run: python3 tools/release.py notes "$GITHUB_REF_NAME" release-notes.md >> "$GITHUB_OUTPUT"
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          if [[ "$REF_TYPE" == tag ]]; then
+            python3 tools/release.py notes "$GITHUB_REF_NAME" release-notes.md >> "$GITHUB_OUTPUT"
+          else
+            python3 tools/release.py preview "$GITHUB_RUN_NUMBER" "$BEFORE_SHA" release-notes.md >> "$GITHUB_OUTPUT"
+          fi
+          echo "target=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
-        if: github.ref_type == 'tag'
+        if: steps.release.outputs.release_tag != ''
         with:
           name: release-notes
           path: release-notes.md
@@ -47,7 +59,7 @@ jobs:
 
   prepare-release:
     name: Create shared GitHub release
-    if: github.ref_type == 'tag' && github.event_name == 'push'
+    if: needs.metadata.outputs.release_tag != ''
     needs: metadata
     runs-on: ubuntu-latest
     permissions:
@@ -60,8 +72,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PRERELEASE: ${{ needs.metadata.outputs.prerelease }}
+          RELEASE_TAG: ${{ needs.metadata.outputs.release_tag }}
+          TARGET: ${{ needs.metadata.outputs.target }}
         run: |
-          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease > release.json; then
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease > release.json; then
             jq -e --argjson pre "$PRERELEASE" '.isDraft == false and .isPrerelease == $pre' release.json
           else
             flags=()
@@ -70,9 +85,16 @@ jobs:
             else
               flags+=(--latest)
             fi
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-              --title "$GITHUB_REF_NAME" --notes-file release-notes.md "${flags[@]}"
+            if [[ "$RELEASE_TAG" == ci-* ]]; then
+              flags+=(--target "$TARGET")
+            else
+              flags+=(--verify-tag)
+            fi
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "$RELEASE_TAG" --notes-file release-notes.md "${flags[@]}"
           fi
+          actual="$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)"
+          test "$actual" = "$TARGET"
 
   debug:
     name: Debug
@@ -84,7 +106,8 @@ jobs:
     with:
       variant: debug
       version: ${{ needs.metadata.outputs.version }}
-      publish: ${{ github.ref_type == 'tag' && github.event_name == 'push' }}
+      publish: ${{ needs.metadata.outputs.release_tag != '' }}
+      release_tag: ${{ needs.metadata.outputs.release_tag }}
 
   release:
     name: Release
@@ -96,4 +119,5 @@ jobs:
     with:
       variant: release
       version: ${{ needs.metadata.outputs.version }}
-      publish: ${{ github.ref_type == 'tag' && github.event_name == 'push' }}
+      publish: ${{ needs.metadata.outputs.release_tag != '' }}
+      release_tag: ${{ needs.metadata.outputs.release_tag }}
