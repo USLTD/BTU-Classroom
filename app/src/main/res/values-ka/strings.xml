@@ -268,4 +268,11 @@
     <string name="download_unavailable">უნივერსიტეტის ფაილი დროებით მიუწვდომელია.</string>
     <string name="download_network_error">ფაილი ვერ ჩამოიტვირთა. შეამოწმეთ კავშირი და სცადეთ თავიდან.</string>
     <string name="local_cleanup_failed">ზოგი ლოკალური მონაცემი ვერ წაიშალა. სხვა ანგარიშით შესვლამდე ხელახლა სცადეთ ლოკალური მონაცემების გასუფთავება.</string>
+    <string name="academic_all_courses">ყველა კურსი</string>
+    <string name="portal_field_code">კოდი</string>
+    <string name="portal_field_credit_type">კრედიტის ტიპი</string>
+    <string name="portal_field_min_credit">მინიმალური კრედიტი</string>
+    <string name="portal_view_course">ნახვა ოფიციალურ პორტალში</string>
+    <string name="portal_section_english_level">ინგლისური ენის დონე</string>
+    <string name="portal_section_admitted_credits">აღიარებული კრედიტები</string>
 </resources>

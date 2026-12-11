@@ -268,4 +268,11 @@
     <string name="download_unavailable">This university file is temporarily unavailable.</string>
     <string name="download_network_error">The file could not be downloaded. Check your connection and try again.</string>
     <string name="local_cleanup_failed">Some local data could not be removed. Retry clearing local data before signing in with another account.</string>
+    <string name="academic_all_courses">All courses</string>
+    <string name="portal_field_code">Code</string>
+    <string name="portal_field_credit_type">Credit type</string>
+    <string name="portal_field_min_credit">Minimum credits</string>
+    <string name="portal_view_course">View on official portal</string>
+    <string name="portal_section_english_level">English level</string>
+    <string name="portal_section_admitted_credits">Admitted credits</string>
 </resources>

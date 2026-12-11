@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add a separate, searchable All courses screen with offline snapshots and verified official course links.
+
 - Recognize verified English course, score, resource, timetable, program, statement, rating and academic-card structures while retaining canonical native fetch routes.
 - Recognize explicit empty examination pages and additional academic-card transcript sections in both languages.
 - Centralize observed interface label aliases and isolate academic-card parsing; add synthetic regression fixtures.

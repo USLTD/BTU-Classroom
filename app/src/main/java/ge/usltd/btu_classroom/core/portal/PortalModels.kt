@@ -7,6 +7,7 @@ import java.util.Locale
 @Serializable
 enum class PortalModule(val path: String) {
   SCHEDULE("/ge/student/me/schedule"),
+  ALL_COURSES("/ge/student/me/index"),
   EXAMS("/ge/exams/list"),
   PROGRAM("/ge/student/me/program"),
   CALENDAR("/ge/student/me/calendar"),

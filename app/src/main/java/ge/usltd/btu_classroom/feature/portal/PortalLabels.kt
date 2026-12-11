@@ -9,6 +9,7 @@ import ge.usltd.btu_classroom.core.portal.PortalTerminology
 
 fun portalModuleTitle(module: PortalModule): Int = when (module) {
   PortalModule.SCHEDULE -> R.string.nav_schedule
+  PortalModule.ALL_COURSES -> R.string.academic_all_courses
   PortalModule.EXAMS -> R.string.academic_exams
   PortalModule.PROGRAM -> R.string.academic_program
   PortalModule.CALENDAR -> R.string.academic_calendar

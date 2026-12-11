@@ -44,6 +44,7 @@ class PortalPageParser {
         ParseResult.TemporarilyUnavailable -> ParseResult.TemporarilyUnavailable
         is ParseResult.UnsupportedStructure -> schedule
       }
+      PortalModule.ALL_COURSES -> AllCoursesParser.parse(document)
       PortalModule.EXAMS -> parseExams(document)
       PortalModule.PROGRAM -> parseProgram(document)
       PortalModule.CALENDAR -> parseCalendar(document)

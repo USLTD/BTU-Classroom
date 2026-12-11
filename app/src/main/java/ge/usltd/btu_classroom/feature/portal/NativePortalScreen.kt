@@ -49,6 +49,7 @@ import ge.usltd.btu_classroom.core.network.BtuRoutes
 import ge.usltd.btu_classroom.core.portal.PortalCachedPage
 import ge.usltd.btu_classroom.core.portal.PortalCalendarEvent
 import ge.usltd.btu_classroom.core.portal.PortalField
+import ge.usltd.btu_classroom.core.portal.AllCoursesParser
 import ge.usltd.btu_classroom.core.portal.PortalModule
 import ge.usltd.btu_classroom.core.portal.PortalRow
 import ge.usltd.btu_classroom.core.portal.PortalSection
@@ -246,6 +247,13 @@ private fun PortalRowCard(
           Text(value.ifBlank { "—" }, modifier = Modifier.weight(0.58f),
             style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface)
+        }
+      }
+    }
+    if (module == PortalModule.ALL_COURSES) {
+      row.links.mapNotNull { link -> AllCoursesParser.verifiedCourseUrl(link.url) }.distinct().forEach { safeUrl ->
+        TextButton(onClick = { onOpenSafeUrl(safeUrl) }) {
+          Text(stringResource(R.string.portal_view_course))
         }
       }
     }

@@ -182,6 +182,7 @@ class PortalRepository(
 
   private fun moduleTitle(module: PortalModule): String = when (module) {
     PortalModule.SCHEDULE -> "Weekly schedule"
+    PortalModule.ALL_COURSES -> "All courses"
     PortalModule.EXAMS -> "Examinations"
     PortalModule.PROGRAM -> "Academic program"
     PortalModule.CALENDAR -> "Academic calendar"

@@ -222,6 +222,7 @@ private data class PortalDestination(
 )
 
 private val portalDestinations = listOf(
+  PortalDestination(R.string.academic_all_courses, Icons.Filled.MenuBook, PortalModule.ALL_COURSES.path, "all_courses", module = PortalModule.ALL_COURSES),
   PortalDestination(R.string.academic_program, Icons.Filled.School, "/ge/student/me/program", "program", module = PortalModule.PROGRAM),
   PortalDestination(R.string.academic_calendar, Icons.Filled.CalendarMonth, "/ge/student/me/calendar", "calendar", module = PortalModule.CALENDAR),
   PortalDestination(R.string.academic_exams, Icons.Filled.EventNote, BtuRoutes.STUDENT_EXAMS, "exams", module = PortalModule.EXAMS),

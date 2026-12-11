@@ -29,6 +29,10 @@ object PortalTerminology {
     "კომენტარი", "comment" -> R.string.portal_field_comment
     "კრედიტი", "credits", "credit" -> R.string.portal_field_credits
     "ქულა", "score" -> R.string.portal_field_score
+    "კოდი", "code" -> R.string.portal_field_code
+    "კრედიტის ტიპი", "credit type" -> R.string.portal_field_credit_type
+    "მინ. კრედ", "min. credit" -> R.string.portal_field_min_credit
+    "კრედ" -> R.string.portal_field_credits
     "gpa" -> R.string.portal_field_gpa
     else -> null
   }
@@ -37,6 +41,9 @@ object PortalTerminology {
   fun localizeInterfaceText(source: String, context: Context): String {
     val normalized = normalize(source)
     val resource = labelResource(PortalMarkup.label(source)) ?: when (normalized) {
+      "ინგლისური ენის დონე", "english level" -> R.string.portal_section_english_level
+      "აღიარებული კრედიტები", "admitted credits" -> R.string.portal_section_admitted_credits
+      "ჩემი კურსები", "my courses" -> R.string.academic_all_courses
       "ჩემი ცხრილი", "my timetable", "my schedule" -> R.string.nav_schedule
       "საგამოცდო ცხრილი", "examination schedule" -> R.string.academic_exams
       "ჩემი პროგრამები", "my programs", "my programmes" -> R.string.academic_program
