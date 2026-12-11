@@ -116,11 +116,16 @@ fun ScheduleScreen(
       verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
       item(key = "header") {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.schedule_tbilisi), style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            TextButton(onClick = {
+              selectedEpochDay = LocalDate.now(ScheduleOccurrences.UNIVERSITY_ZONE).toEpochDay()
+            }, modifier = Modifier.heightIn(min = 48.dp).testTag("schedule_today")) {
+              Text(stringResource(R.string.schedule_today))
+            }
             IconButton(onClick = onRefresh, enabled = !isLoading,
               modifier = Modifier.testTag("schedule_refresh")) {
               Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.action_refresh))
@@ -158,7 +163,7 @@ fun ScheduleScreen(
               }
               Text(
                 text = if (showWeek) "${firstDate.format(dateFormat)} – ${dates.last().format(dateFormat)}"
-                  else selectedDate.format(dayFormat),
+                  else selectedDate.format(DateTimeFormatter.ofPattern("EEE, d MMM yyyy", locale)),
                 style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f).testTag("schedule_selected_date"),
               )
@@ -166,11 +171,6 @@ fun ScheduleScreen(
                 modifier = Modifier.testTag("schedule_next")) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight,
                   contentDescription = stringResource(R.string.schedule_next_period))
-              }
-              TextButton(onClick = {
-                selectedEpochDay = LocalDate.now(ScheduleOccurrences.UNIVERSITY_ZONE).toEpochDay()
-              }, modifier = Modifier.heightIn(min = 48.dp).testTag("schedule_today")) {
-                Text(stringResource(R.string.schedule_today))
               }
             }
           }

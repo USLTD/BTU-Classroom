@@ -15,6 +15,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,8 +47,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
@@ -437,23 +445,43 @@ private fun AuthenticatedShell(
       },
       bottomBar = {
         if (isTopLevelRoute && !useNavigationRail) {
-          NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            tonalElevation = 0.dp) {
-            TopTab.entries.forEach { tab ->
-              val selected = currentDestination?.hasRoute(tab.route::class) == true
-              NavigationBarItem(
-                selected = selected,
-                onClick = { navigateTopTab(tab.route) },
-                icon = {
-                  Icon(
-                    imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                    contentDescription = if (largeNavigationText && !selected) stringResource(tab.labelRes) else null,
-                  )
-                },
-                label = { Text(stringResource(tab.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                alwaysShowLabel = !largeNavigationText,
-                modifier = Modifier.testTag(tab.tag),
-              )
+          Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
+            Row(
+              modifier = Modifier.fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+                .selectableGroup(),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              TopTab.entries.forEach { tab ->
+                val selected = currentDestination?.hasRoute(tab.route::class) == true
+                val label = stringResource(tab.labelRes)
+                val tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                Column(
+                  modifier = Modifier.weight(1f)
+                    .heightIn(min = 56.dp)
+                    .selectable(selected = selected, onClick = { navigateTopTab(tab.route) }, role = Role.Tab)
+                    .testTag(tab.tag)
+                    .padding(horizontal = 4.dp, vertical = 6.dp),
+                  horizontalAlignment = Alignment.CenterHorizontally,
+                  verticalArrangement = Arrangement.Center,
+                ) {
+                  Surface(
+                    color = if (selected) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent,
+                    shape = MaterialTheme.shapes.small,
+                  ) {
+                    Icon(
+                      imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                      contentDescription = if (largeNavigationText && !selected) label else null,
+                      tint = tint,
+                      modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp).size(22.dp),
+                    )
+                  }
+                  if (!largeNavigationText || selected) {
+                    Text(label, style = MaterialTheme.typography.labelSmall,
+                      maxLines = 1, overflow = TextOverflow.Ellipsis, color = tint)
+                  }
+                }
+              }
             }
           }
         }
