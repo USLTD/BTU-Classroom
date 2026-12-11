@@ -15,10 +15,15 @@
 
 ### Changed
 
+- Compact native screens with smaller cards, neutral surfaces, inline schedule actions, visible course counts and denser academic navigation.
+
 - Isolate variable assessment parsing and test differing component counts, missing limits, duplicate labels, zero scores and authoritative totals.
 - Centralize observed interface label aliases and isolate academic-card parsing; add synthetic regression fixtures.
 
 ### Fixed
+
+- Recognize the selected-courses credit-total footer observed in both portal languages instead of rejecting an otherwise valid snapshot.
+- Show truthful cache status and an All courses fallback on selected-course refresh failure.
 
 - Publish only after at least one complete signed APK variant is verified; serialize release uploads and refresh the update manifest as each variant succeeds.
 - Forward repository signing secrets into reusable workflows and diagnose missing signing configuration before attempting APK signing.

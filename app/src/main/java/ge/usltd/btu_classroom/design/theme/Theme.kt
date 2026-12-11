@@ -41,13 +41,13 @@ private val DarkColorScheme = darkColorScheme(
   surfaceVariant = SurfaceVariantDark,
   onSurfaceVariant = OnSurfaceVariantDark,
   outline = OutlineDark,
-  outlineVariant = Color(0xFF51404A),
+  outlineVariant = Color(0xFF49434D),
   surfaceTint = BtuPrimaryDark,
   surfaceContainerLowest = BackgroundDark,
   surfaceContainerLow = SurfaceDark,
-  surfaceContainer = Color(0xFF281B24),
-  surfaceContainerHigh = Color(0xFF33252E),
-  surfaceContainerHighest = Color(0xFF3E3039),
+  surfaceContainer = Color(0xFF26232B),
+  surfaceContainerHigh = Color(0xFF302C35),
+  surfaceContainerHighest = Color(0xFF3A3540),
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -70,13 +70,13 @@ private val LightColorScheme = lightColorScheme(
   surfaceVariant = SurfaceVariantLight,
   onSurfaceVariant = OnSurfaceVariantLight,
   outline = OutlineLight,
-  outlineVariant = Color(0xFFDCC2CF),
+  outlineVariant = Color(0xFFDED9E1),
   surfaceTint = BtuPrimaryLight,
   surfaceContainerLowest = Color.White,
-  surfaceContainerLow = Color(0xFFFFF0F5),
-  surfaceContainer = Color(0xFFFBE9F1),
-  surfaceContainerHigh = Color(0xFFF5E3EB),
-  surfaceContainerHighest = Color(0xFFEFDEE6),
+  surfaceContainerLow = Color(0xFFF5F2F6),
+  surfaceContainer = Color(0xFFEFECF1),
+  surfaceContainerHigh = Color(0xFFE9E5EB),
+  surfaceContainerHighest = Color(0xFFE2DDE5),
 )
 
 val LocalIsDarkTheme = staticCompositionLocalOf { false }

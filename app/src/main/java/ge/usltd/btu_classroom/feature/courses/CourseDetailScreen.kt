@@ -144,7 +144,7 @@ fun CourseDetailScreen(
           Box(
             modifier = Modifier
               .fillMaxSize()
-              .padding(16.dp),
+              .padding(10.dp),
             contentAlignment = Alignment.Center,
           ) {
             EmptyStateCard(
@@ -159,7 +159,7 @@ fun CourseDetailScreen(
           LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
           ) {
             if (!isLoading && (syncOutcome != null && syncOutcome != SyncOutcome.Success ||
                 course.detailStatus == "UNSUPPORTED_STRUCTURE")) {
@@ -192,8 +192,8 @@ fun CourseDetailScreen(
                 color = MaterialTheme.colorScheme.primaryContainer,
               ) {
                 Column(
-                  modifier = Modifier.padding(18.dp),
-                  verticalArrangement = Arrangement.spacedBy(10.dp),
+                  modifier = Modifier.padding(12.dp),
+                  verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                   if (course.code.isNotBlank()) {
                     Text(
@@ -235,7 +235,7 @@ fun CourseDetailScreen(
                 Column(
                   modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
+                    .padding(10.dp),
                   verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                   Text(
@@ -285,7 +285,7 @@ fun CourseDetailScreen(
                   Row(
                     modifier = Modifier
                       .fillMaxWidth()
-                      .padding(14.dp),
+                      .padding(10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                   ) {
@@ -343,7 +343,7 @@ fun CourseDetailScreen(
                   Row(
                     modifier = Modifier
                       .fillMaxWidth()
-                      .padding(14.dp),
+                      .padding(10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                   ) {
@@ -388,7 +388,7 @@ private fun DetailRefreshNotice(outcome: SyncOutcome?, savedAtMillis: Long?) {
     color = MaterialTheme.colorScheme.secondaryContainer,
     shape = MaterialTheme.shapes.medium,
   ) {
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Text(stringResource(message), style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSecondaryContainer)
       val cacheMessage = if (savedAtMillis != null) {

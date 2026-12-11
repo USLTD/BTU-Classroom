@@ -38,6 +38,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -76,6 +77,7 @@ fun CoursesScreen(
   onRefresh: () -> Unit,
   onCourseClick: (courseKey: String, courseId: String) -> Unit,
   modifier: Modifier = Modifier,
+  onOpenAllCourses: (() -> Unit)? = null,
 ) {
   var selectedSemesterKey by rememberSaveable { mutableStateOf<String?>(null) }
   var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -107,62 +109,70 @@ fun CoursesScreen(
           .widthIn(max = 720.dp)
           .fillMaxSize()
           .testTag("courses_list"),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
       ) {
-        item {
-          FreshnessBanner(
-            syncMetadata = syncMetadata,
-            isSyncing = isSyncing,
-            isOffline = isOffline,
-            onRefresh = onRefresh,
-          )
-        }
-
-        item {
-          OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            modifier = Modifier.fillMaxWidth().testTag("courses_search"),
-            singleLine = true,
-            label = { Text(stringResource(R.string.courses_search_label)) },
-            leadingIcon = { Icon(Icons.Default.Search, null) },
-            trailingIcon = {
-              if (searchQuery.isNotEmpty()) {
-                IconButton(onClick = { searchQuery = "" }) {
-                  Icon(Icons.Default.Close, stringResource(R.string.action_clear_search))
-                }
-              }
-            },
-            shape = MaterialTheme.shapes.large,
-          )
-        }
-
-        // Compatibility notice when parser/module reports structural mismatch or temporary lock
-        val showCompatNotice = compatibility != null &&
+        val showCompatNotice = !isSyncing && compatibility != null &&
           compatibility.status in setOf(
             ModuleCompatibilityStatus.TEMPORARILY_UNAVAILABLE,
             ModuleCompatibilityStatus.PARSER_UPDATE_REQUIRED,
             ModuleCompatibilityStatus.UNEXPECTED_HTML,
           )
-
-        item {
-          AnimatedVisibility(visible = showCompatNotice) {
-            EmptyStateCard(
-              icon = Icons.Filled.WarningAmber,
-              title = if (compatibility?.status == ModuleCompatibilityStatus.TEMPORARILY_UNAVAILABLE) {
-                stringResource(R.string.courses_unavailable_title)
-              } else {
-                stringResource(R.string.courses_unsupported_title)
+        if (showCompatNotice) {
+          item {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+              EmptyStateCard(
+                icon = Icons.Filled.WarningAmber,
+                title = stringResource(if (compatibility?.status == ModuleCompatibilityStatus.TEMPORARILY_UNAVAILABLE) R.string.courses_unavailable_title else R.string.courses_unsupported_title),
+                message = stringResource(if (courses.isEmpty()) R.string.courses_refresh_no_cache else R.string.courses_refresh_cached),
+                actionLabel = stringResource(R.string.action_retry),
+                onAction = onRefresh,
+              )
+              compatibility?.let {
+                Text(stringResource(R.string.courses_diagnostic_category, it.status.name),
+                  modifier = Modifier.padding(horizontal = 8.dp),
+                  style = MaterialTheme.typography.labelSmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant)
+              }
+              if (courses.isEmpty() && onOpenAllCourses != null) {
+                TextButton(onClick = onOpenAllCourses, modifier = Modifier.testTag("courses_all_fallback")) {
+                  Text(stringResource(R.string.academic_all_courses))
+                  Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(18.dp))
+                }
+              }
+            }
+          }
+        } else {
+          item { FreshnessBanner(syncMetadata, isSyncing, isOffline, onRefresh) }
+        }
+        if (courses.isNotEmpty()) {
+          item {
+            OutlinedTextField(
+              value = searchQuery,
+              onValueChange = { searchQuery = it },
+              modifier = Modifier.fillMaxWidth().testTag("courses_search"),
+              singleLine = true,
+              placeholder = { Text(stringResource(R.string.courses_search_label)) },
+              leadingIcon = { Icon(Icons.Default.Search, null) },
+              trailingIcon = {
+                if (searchQuery.isNotEmpty()) {
+                  IconButton(onClick = { searchQuery = "" }) {
+                    Icon(Icons.Default.Close, stringResource(R.string.action_clear_search))
+                  }
+                }
               },
-              message = if (compatibility?.status == ModuleCompatibilityStatus.TEMPORARILY_UNAVAILABLE) {
-                stringResource(R.string.courses_unavailable_body)
-              } else {
-                stringResource(R.string.courses_unsupported_body)
-              },
-              actionLabel = stringResource(R.string.action_retry),
-              onAction = onRefresh,
+              shape = MaterialTheme.shapes.small,
             )
+          }
+          item {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+              horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+              Text(stringResource(R.string.courses_count, filteredCourses.size, semesterCourses.size),
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+              if (onOpenAllCourses != null) TextButton(onClick = onOpenAllCourses) {
+                Text(stringResource(R.string.academic_all_courses))
+              }
+            }
           }
         }
 
@@ -242,89 +252,35 @@ private fun CourseCard(
     shape = MaterialTheme.shapes.large,
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
   ) {
-    Column(
-      modifier = Modifier
-        .fillMaxWidth()
-        .padding(16.dp),
-      verticalArrangement = Arrangement.spacedBy(10.dp),
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
+      verticalAlignment = Alignment.CenterVertically,
     ) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top,
-      ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-          if (course.code.isNotBlank()) {
-            Surface(
-              shape = MaterialTheme.shapes.small,
-              color = MaterialTheme.colorScheme.secondaryContainer,
-            ) {
-              Text(
-                text = course.code,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-              )
-            }
-            Spacer(modifier = Modifier.height(6.dp))
-          }
-          Text(
-            text = course.title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-          )
-          if (showSemesterLabel && course.semesterName.isNotBlank()) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-              text = course.semesterName,
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
+      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        if (course.code.isNotBlank()) {
+          Text(course.code, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         }
-
-        Icon(
-          imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-          contentDescription = null,
-          tint = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.size(22.dp),
-        )
-      }
-
-      FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        if (score != null) {
-          StatusBadge(
-            label = stringResource(R.string.course_score_value, formatNumber(score)),
-            icon = Icons.Filled.CheckCircle,
-            tone = BadgeTone.PRIMARY,
-          )
-        } else {
-          StatusBadge(
-            label = stringResource(R.string.course_score_ungraded),
-            icon = Icons.Filled.HourglassEmpty,
-            tone = BadgeTone.NEUTRAL,
-          )
+        Text(course.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        if (showSemesterLabel && course.semesterName.isNotBlank()) {
+          Text(course.semesterName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-
-        course.credits?.let { cr ->
-          StatusBadge(
-            label = stringResource(R.string.course_credits_label, formatNumber(cr)),
-            icon = Icons.Filled.School,
-            tone = BadgeTone.PRIMARY,
-          )
-        }
-
-        course.minCredit?.let { minCr ->
-          StatusBadge(
-            label = stringResource(R.string.course_min_credit_label, formatNumber(minCr)),
-            icon = Icons.Filled.Book,
-            tone = BadgeTone.NEUTRAL,
-          )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          course.credits?.let { Text(stringResource(R.string.course_credits_label, formatNumber(it)),
+            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+          course.minCredit?.let { Text(stringResource(R.string.course_min_credit_label, formatNumber(it)),
+            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
       }
+      Text(
+        if (score != null) stringResource(R.string.course_score_value, formatNumber(score))
+        else stringResource(R.string.course_score_ungraded),
+        style = MaterialTheme.typography.titleSmall,
+        color = if (score != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.widthIn(max = 100.dp),
+      )
+      Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(18.dp),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
   }
 }

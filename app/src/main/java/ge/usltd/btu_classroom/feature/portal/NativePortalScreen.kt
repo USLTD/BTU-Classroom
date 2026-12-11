@@ -116,8 +116,8 @@ fun NativePortalScreen(
       Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
           modifier = Modifier.widthIn(max = 760.dp).fillMaxSize().testTag("portal_list"),
-          contentPadding = PaddingValues(16.dp),
-          verticalArrangement = Arrangement.spacedBy(16.dp),
+          contentPadding = PaddingValues(12.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           item {
             FreshnessBanner(metadata, isLoading, isOffline, onRefresh)
@@ -239,7 +239,7 @@ private fun PortalRowCard(
     }
     row.values.forEachIndexed { index, value ->
       if (index != titleIndex) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           Text(portalLabel(section.columns.getOrElse(index) { "" }, index),
             modifier = Modifier.weight(0.42f), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -289,7 +289,7 @@ private fun CalendarEventCard(event: PortalCalendarEvent) {
 private fun PortalNotice(text: String, tag: String) {
   Surface(Modifier.fillMaxWidth().testTag(tag), shape = MaterialTheme.shapes.medium,
     color = MaterialTheme.colorScheme.secondaryContainer) {
-    Text(text, Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium,
+    Text(text, Modifier.padding(10.dp), style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSecondaryContainer)
   }
 }
@@ -298,7 +298,7 @@ private fun PortalNotice(text: String, tag: String) {
 private fun PortalCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
   Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
     color = MaterialTheme.colorScheme.surfaceContainerLow) {
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
+    Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { content() }
   }
 }
 

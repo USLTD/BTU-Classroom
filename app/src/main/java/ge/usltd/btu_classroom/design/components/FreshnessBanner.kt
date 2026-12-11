@@ -66,11 +66,15 @@ fun FreshnessBanner(
 
   val containerColor = if (isOffline) {
     MaterialTheme.colorScheme.secondaryContainer
+  } else if (failed) {
+    MaterialTheme.colorScheme.errorContainer
   } else {
-    MaterialTheme.colorScheme.surfaceContainer
+    MaterialTheme.colorScheme.surfaceContainerLow
   }
   val contentColor = if (isOffline) {
     MaterialTheme.colorScheme.onSecondaryContainer
+  } else if (failed) {
+    MaterialTheme.colorScheme.onErrorContainer
   } else {
     MaterialTheme.colorScheme.onSurfaceVariant
   }
@@ -85,7 +89,7 @@ fun FreshnessBanner(
     Row(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(start = 12.dp, end = if (onRefresh != null) 4.dp else 12.dp, top = 6.dp, bottom = 6.dp),
+        .padding(start = 10.dp, end = if (onRefresh != null) 0.dp else 10.dp, top = if (onRefresh != null) 0.dp else 6.dp, bottom = if (onRefresh != null) 0.dp else 6.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -95,7 +99,7 @@ fun FreshnessBanner(
       ) {
         if (isSyncing) {
           LoadingIndicator(
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(18.dp),
             color = MaterialTheme.colorScheme.primary,
           )
         } else {

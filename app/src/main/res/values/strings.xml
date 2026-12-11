@@ -46,7 +46,7 @@
     <string name="home_total_credits">%1$s credits</string>
     <string name="home_graded_count">%1$d graded</string>
     <string name="home_average_score">Local average: %1$s</string>
-    <string name="home_view_all_courses">View All Courses</string>
+    <string name="home_view_all_courses">View selected courses</string>
     <string name="home_recent_courses_title">Active Course Overview</string>
     <string name="home_no_courses_yet">Tap Refresh to save your selected courses from BTU Classroom.</string>
     <string name="home_schedule_preview_title">Your week, organized</string>
@@ -275,4 +275,8 @@
     <string name="portal_view_course">View on official portal</string>
     <string name="portal_section_english_level">English level</string>
     <string name="portal_section_admitted_credits">Admitted credits</string>
+    <string name="courses_refresh_no_cache">Course refresh failed. No courses are saved yet.</string>
+    <string name="courses_refresh_cached">Course refresh failed. Showing previously saved courses.</string>
+    <string name="courses_diagnostic_category">Status: %1$s</string>
+    <string name="courses_count">%1$d / %2$d courses</string>
 </resources>

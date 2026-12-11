@@ -371,6 +371,8 @@ private fun AuthenticatedShell(
 
   val topBarTitleRes = when {
     currentDestination?.hasRoute(CoursesRoute::class) == true -> R.string.courses_title
+    currentDestination?.hasRoute(ScheduleRoute::class) == true -> R.string.nav_schedule
+    currentDestination?.hasRoute(MoreRoute::class) == true -> R.string.nav_more
     else -> R.string.app_full_name
   }
 
@@ -411,11 +413,12 @@ private fun AuthenticatedShell(
       topBar = {
         if (isTopLevelRoute) {
           TopAppBar(
+            expandedHeight = 52.dp,
             title = {
               Row(verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Image(painterResource(R.drawable.btu_logo), stringResource(R.string.ux_btu_logo),
-                  Modifier.size(36.dp))
+                  Modifier.size(28.dp))
                 Text(stringResource(topBarTitleRes), style = MaterialTheme.typography.titleLarge)
               }
             },
@@ -541,6 +544,7 @@ private fun AuthenticatedShell(
                 onCourseClick = { key, id ->
                   navController.navigate(CourseDetailRoute(courseKey = key, courseId = id))
                 },
+                onOpenAllCourses = { navController.navigate(PortalRoute(PortalModule.ALL_COURSES.id)) },
               )
             }
 

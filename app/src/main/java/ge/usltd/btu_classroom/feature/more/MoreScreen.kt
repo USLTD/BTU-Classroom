@@ -74,17 +74,11 @@ fun MoreScreen(
       modifier = Modifier
         .widthIn(max = 680.dp)
         .fillMaxSize(),
-      contentPadding = PaddingValues(16.dp),
+      contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
       verticalArrangement = Arrangement.spacedBy(0.dp),
     ) {
       item(key = "heading") {
         Column {
-          Text(
-            text = stringResource(R.string.nav_more),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(bottom = 24.dp).semantics { heading() },
-          )
           MoreSectionHeading(stringResource(R.string.section_preferences))
         }
       }
@@ -99,22 +93,7 @@ fun MoreScreen(
       }
 
       item(key = "academic_heading") {
-        Column(
-          modifier = Modifier.padding(top = 24.dp, bottom = 12.dp),
-          verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          Text(
-            text = stringResource(R.string.academic_portal_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.semantics { heading() },
-          )
-          Text(
-            text = stringResource(R.string.academic_portal_body),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
+        MoreSectionHeading(stringResource(R.string.academic_portal_title), Modifier.padding(top = 12.dp))
       }
 
       items(portalDestinations, key = { it.path }) { destination ->
@@ -140,7 +119,7 @@ fun MoreScreen(
       item(key = "session_heading") {
         MoreSectionHeading(
           stringResource(R.string.section_session_security),
-          modifier = Modifier.padding(top = 24.dp),
+          modifier = Modifier.padding(top = 12.dp),
         )
       }
       item(key = "sign_out") {
@@ -169,7 +148,7 @@ fun MoreScreen(
       if (BuildConfig.DEBUG) {
         item(key = "diagnostics") {
           Column {
-            Spacer(Modifier.size(24.dp))
+            Spacer(Modifier.size(12.dp))
             MoreActionRow(
               icon = Icons.Filled.BugReport,
               title = stringResource(R.string.diagnostics_title),
@@ -183,7 +162,7 @@ fun MoreScreen(
 
       item(key = "about") {
         Column(
-          modifier = Modifier.padding(top = 24.dp, start = 4.dp, end = 4.dp, bottom = 8.dp),
+          modifier = Modifier.padding(top = 12.dp, start = 4.dp, end = 4.dp, bottom = 8.dp),
           verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
           Row(verticalAlignment = Alignment.CenterVertically) {
@@ -240,7 +219,7 @@ private fun MoreSectionHeading(title: String, modifier: Modifier = Modifier) {
     text = title,
     style = MaterialTheme.typography.titleSmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
-    modifier = modifier.padding(start = 4.dp, bottom = 12.dp).semantics { heading() },
+    modifier = modifier.padding(start = 4.dp, bottom = 6.dp).semantics { heading() },
   )
 }
 
@@ -275,8 +254,8 @@ private fun MoreActionRow(
     Row(
       modifier = Modifier
         .fillMaxWidth()
-        .heightIn(min = 72.dp)
-        .padding(horizontal = 16.dp, vertical = 14.dp),
+        .heightIn(min = 48.dp)
+        .padding(horizontal = 12.dp, vertical = 8.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -288,13 +267,13 @@ private fun MoreActionRow(
           imageVector = icon,
           contentDescription = null,
           tint = tint,
-          modifier = Modifier.size(24.dp),
+          modifier = Modifier.size(20.dp),
         )
-        Spacer(modifier = Modifier.width(14.dp))
+        Spacer(modifier = Modifier.width(12.dp))
         Column {
           Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
           )
           if (!subtitle.isNullOrBlank()) {

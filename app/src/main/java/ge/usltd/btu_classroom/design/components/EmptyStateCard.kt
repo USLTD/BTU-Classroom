@@ -2,6 +2,7 @@ package ge.usltd.btu_classroom.design.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,43 +38,15 @@ fun EmptyStateCard(
     shape = MaterialTheme.shapes.large,
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
   ) {
-    Column(
-      modifier = Modifier
-        .fillMaxWidth()
-        .padding(24.dp),
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.Center,
-    ) {
-      Icon(
-        imageVector = icon,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(36.dp),
-      )
-      Spacer(modifier = Modifier.height(12.dp))
-      Text(
-        text = title,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.Center,
-      )
-      Spacer(modifier = Modifier.height(6.dp))
-      Text(
-        text = message,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-      )
-      if (actionLabel != null && onAction != null) {
-        Spacer(modifier = Modifier.height(14.dp))
-        FilledTonalButton(
-          onClick = onAction,
-          shapes = ButtonDefaults.shapes(),
-          modifier = Modifier
-            .minimumInteractiveComponentSize()
-            .testTag("empty_state_action_button"),
-        ) {
-          Text(actionLabel)
+    Row(Modifier.fillMaxWidth().padding(12.dp),
+      verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (actionLabel != null && onAction != null) {
+          FilledTonalButton(onClick = onAction, shapes = ButtonDefaults.shapes(),
+            modifier = Modifier.minimumInteractiveComponentSize().testTag("empty_state_action_button")) { Text(actionLabel) }
         }
       }
     }

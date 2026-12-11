@@ -112,22 +112,20 @@ fun ScheduleScreen(
   Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     LazyColumn(
       modifier = Modifier.widthIn(max = 720.dp).fillMaxSize().testTag("schedule_content"),
-      contentPadding = PaddingValues(16.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+      contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+      verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
       item(key = "header") {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.nav_schedule), style = MaterialTheme.typography.headlineMedium,
-              color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.schedule_tbilisi), style = MaterialTheme.typography.labelMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             IconButton(onClick = onRefresh, enabled = !isLoading,
               modifier = Modifier.testTag("schedule_refresh")) {
               Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.action_refresh))
             }
           }
-          Text(stringResource(R.string.schedule_tbilisi), style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
           FreshnessBanner(metadata, isLoading, offline)
           if (failure != null) {
             Text(stringResource(failure), style = MaterialTheme.typography.bodyMedium,
@@ -137,9 +135,9 @@ fun ScheduleScreen(
       }
 
       item(key = "date_controls") {
-        Surface(shape = MaterialTheme.shapes.extraLarge,
+        Surface(shape = MaterialTheme.shapes.medium,
           color = MaterialTheme.colorScheme.surfaceContainerLow) {
-          Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+          Column(modifier = Modifier.padding(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
               SegmentedButton(selected = !showWeek, onClick = { showWeek = false },
                 shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
@@ -161,7 +159,7 @@ fun ScheduleScreen(
               Text(
                 text = if (showWeek) "${firstDate.format(dateFormat)} – ${dates.last().format(dateFormat)}"
                   else selectedDate.format(dayFormat),
-                style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f).testTag("schedule_selected_date"),
               )
               IconButton(onClick = { selectedEpochDay += if (showWeek) 7 else 1 },
@@ -169,11 +167,11 @@ fun ScheduleScreen(
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight,
                   contentDescription = stringResource(R.string.schedule_next_period))
               }
-            }
-            TextButton(onClick = {
-              selectedEpochDay = LocalDate.now(ScheduleOccurrences.UNIVERSITY_ZONE).toEpochDay()
-            }, modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp).testTag("schedule_today")) {
-              Text(stringResource(R.string.schedule_today))
+              TextButton(onClick = {
+                selectedEpochDay = LocalDate.now(ScheduleOccurrences.UNIVERSITY_ZONE).toEpochDay()
+              }, modifier = Modifier.heightIn(min = 48.dp).testTag("schedule_today")) {
+                Text(stringResource(R.string.schedule_today))
+              }
             }
           }
         }
@@ -198,14 +196,14 @@ fun ScheduleScreen(
             item(key = "day_$date") {
               Text(date.format(dayFormat), style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(top = 8.dp).semantics { heading() }.testTag("schedule_day_$date"))
+                modifier = Modifier.padding(top = 4.dp).semantics { heading() }.testTag("schedule_day_$date"))
             }
           }
           if (dayEntries.isEmpty()) {
             item(key = "empty_$date") {
               Text(stringResource(R.string.schedule_no_classes), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(vertical = 12.dp).testTag("schedule_empty_$date"))
+                modifier = Modifier.padding(vertical = 6.dp).testTag("schedule_empty_$date"))
             }
           } else {
             items(dayEntries, key = { "class_${it.id}_$date" }) { entry ->
@@ -263,20 +261,28 @@ private fun ScheduleClassCard(
 ) {
   Surface(modifier = Modifier.fillMaxWidth().testTag("schedule_class_${entry.id}_$date"),
     shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-      Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
-        Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-          horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-          Icon(Icons.Default.Schedule, contentDescription = null, modifier = Modifier.size(20.dp),
-            tint = MaterialTheme.colorScheme.onPrimaryContainer)
-          Text("${entry.startTime} – ${entry.endTime}", style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+      verticalArrangement = Arrangement.spacedBy(3.dp)) {
+      Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(Icons.Default.Schedule, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+        Text("${entry.startTime} – ${entry.endTime}", style = MaterialTheme.typography.titleSmall,
+          color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+        IconButton(onClick = onRequestReminder,
+          modifier = Modifier.testTag("schedule_reminder_${entry.id}_$date")) {
+          Icon(Icons.Default.AddAlarm, contentDescription = stringResource(R.string.schedule_reminder),
+            modifier = Modifier.size(20.dp))
+        }
+        IconButton(onClick = onExportCalendar,
+          modifier = Modifier.testTag("schedule_calendar_${entry.id}_$date")) {
+          Icon(Icons.Default.CalendarMonth, contentDescription = stringResource(R.string.schedule_add_calendar),
+            modifier = Modifier.size(20.dp))
         }
       }
-      Text(entry.courseTitle, style = MaterialTheme.typography.titleLarge,
+      Text(entry.courseTitle, style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() })
-      FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)) {
         entry.room?.takeIf(String::isNotBlank)?.let { room ->
           ScheduleMetadata(Icons.Default.LocationOn, stringResource(R.string.schedule_room, room))
         }
@@ -289,23 +295,7 @@ private fun ScheduleClassCard(
         ScheduleMetadata(Icons.Default.PersonOutline, lecturer)
       }
       entry.notes?.takeIf(String::isNotBlank)?.let { notes ->
-        Text(notes, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-      }
-      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        FilledTonalButton(onClick = onRequestReminder,
-          modifier = Modifier.heightIn(min = 48.dp).testTag("schedule_reminder_${entry.id}_$date")) {
-          Icon(Icons.Default.AddAlarm, contentDescription = null, modifier = Modifier.size(18.dp))
-          Spacer(Modifier.width(8.dp))
-          Text(stringResource(R.string.schedule_reminder))
-        }
-        TextButton(onClick = onExportCalendar,
-          modifier = Modifier.heightIn(min = 48.dp).testTag("schedule_calendar_${entry.id}_$date")) {
-          Icon(Icons.Default.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
-          Spacer(Modifier.width(8.dp))
-          Text(stringResource(R.string.schedule_add_calendar))
-        }
+        Text(notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
       }
     }
   }
@@ -313,10 +303,10 @@ private fun ScheduleClassCard(
 
 @Composable
 private fun ScheduleMetadata(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
-  Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+  Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
     Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
       modifier = Modifier.size(16.dp))
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
   }
 }
 

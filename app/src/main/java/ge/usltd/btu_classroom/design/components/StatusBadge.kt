@@ -67,7 +67,7 @@ fun StatusBadge(
     border = BorderStroke(1.dp, fg.copy(alpha = 0.28f)),
   ) {
     Row(
-      modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+      modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.Center,
     ) {

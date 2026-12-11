@@ -46,7 +46,7 @@
     <string name="home_total_credits">%1$s კრედიტი</string>
     <string name="home_graded_count">%1$d შეფასებული</string>
     <string name="home_average_score">ლოკალური საშუალო: %1$s</string>
-    <string name="home_view_all_courses">ყველა კურსის ნახვა</string>
+    <string name="home_view_all_courses">არჩეული კურსების ნახვა</string>
     <string name="home_recent_courses_title">აქტიური კურსების მიმოხილვა</string>
     <string name="home_no_courses_yet">დააჭირეთ განახლებას BTU Classroom-დან არჩეული კურსების შესანახად.</string>
     <string name="home_schedule_preview_title">თქვენი კვირის განრიგი</string>
@@ -275,4 +275,8 @@
     <string name="portal_view_course">ნახვა ოფიციალურ პორტალში</string>
     <string name="portal_section_english_level">ინგლისური ენის დონე</string>
     <string name="portal_section_admitted_credits">აღიარებული კრედიტები</string>
+    <string name="courses_refresh_no_cache">კურსები ვერ განახლდა. შენახული კურსები ჯერ არ არის.</string>
+    <string name="courses_refresh_cached">კურსები ვერ განახლდა. ნაჩვენებია შენახული კურსები.</string>
+    <string name="courses_diagnostic_category">სტატუსი: %1$s</string>
+    <string name="courses_count">%1$d / %2$d კურსი</string>
 </resources>

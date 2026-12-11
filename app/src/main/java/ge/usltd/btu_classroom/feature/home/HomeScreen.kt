@@ -96,14 +96,14 @@ fun HomeScreen(
   Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     LazyColumn(
       modifier = Modifier.widthIn(max = 840.dp).fillMaxSize(),
-      contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+      contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       item {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
           Text(
             student?.displayName ?: stringResource(R.string.home_greeting_default),
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
           )
           activeSemester?.let {
@@ -123,11 +123,11 @@ fun HomeScreen(
         ElevatedCard(
           onClick = onOpenScheduleTab,
           modifier = Modifier.fillMaxWidth().testTag("home_schedule_preview_card"),
-          shape = MaterialTheme.shapes.extraLarge,
+          shape = MaterialTheme.shapes.large,
           colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
           elevation = CardDefaults.elevatedCardElevation(defaultElevation = 0.dp),
         ) {
-          Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+          Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
               Icon(Icons.Default.CalendarMonth, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
               Text(stringResource(R.string.home_schedule_preview_title),
@@ -141,7 +141,7 @@ fun HomeScreen(
                 style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
               Text(DateTimeFormatter.ofPattern("EEE, d MMM · HH:mm", locale)
                 .withZone(ScheduleOccurrences.UNIVERSITY_ZONE).format(nextClass.start) + "–" + nextClass.entry.endTime,
-                style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
               Text(nextClass.entry.courseTitle, style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer)
               nextClass.entry.room?.let {
@@ -168,14 +168,14 @@ fun HomeScreen(
           shape = MaterialTheme.shapes.large,
           color = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
-          Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+          Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.home_courses_summary_title), style = MaterialTheme.typography.titleLarge)
             if (displayCourses.isEmpty()) {
               Text(stringResource(R.string.home_no_courses_yet), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-              FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+              FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 AcademicMetric(stringResource(R.string.home_enrolled_count, displayCourses.size))
                 totalCredits?.let { AcademicMetric(stringResource(R.string.home_total_credits, formatNumber(it))) }
                 AcademicMetric(stringResource(R.string.home_graded_count, gradedScores.size))
@@ -211,12 +211,12 @@ fun HomeScreen(
             color = MaterialTheme.colorScheme.surfaceContainerLow,
           ) {
             BoxWithConstraints {
-              val stackScore = maxWidth < 420.dp || LocalConfiguration.current.fontScale > 1.25f
+              val stackScore = maxWidth < 310.dp || LocalConfiguration.current.fontScale > 1.25f
               val score = item.enrollment?.totalScore
               val scoreLabel = if (score != null) stringResource(R.string.course_score_value, formatNumber(score))
                 else stringResource(R.string.course_score_ungraded)
-              Row(Modifier.fillMaxWidth().heightIn(min = 88.dp).padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+              Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                   if (item.course.code.isNotBlank()) {
                     Text(item.course.code, style = MaterialTheme.typography.labelMedium,
@@ -235,10 +235,7 @@ fun HomeScreen(
           }
         }
       }
-      item {
-        Text(stringResource(R.string.about_disclaimer), style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
-      }
+
     }
   }
 }

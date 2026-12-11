@@ -82,6 +82,7 @@ class SelectedCoursesParser : BtuPageParser<SelectedCoursesPageData> {
         // Skip rows that are purely "no courses" placeholders spanning multiple columns
         val rowText = row.text().trim()
         if (rowText.isBlank()) continue
+        if (isChosenCreditsTotal(cells, headerColumns)) continue
         if (cells.size == 1 && isEmptyCoursesNotice(rowText)) {
           continue
         }
@@ -195,6 +196,20 @@ class SelectedCoursesParser : BtuPageParser<SelectedCoursesPageData> {
     return ParseResult.UnsupportedStructure(
       "Could not locate a selected courses table with expected Georgian/English headings.",
     )
+  }
+
+  /** The observed credits aggregate is in tbody, not tfoot, in both languages. */
+  private fun isChosenCreditsTotal(cells: List<Element>, columns: Map<ColumnRole, Int>): Boolean {
+    if (columns[ColumnRole.CODE] != 1 || columns[ColumnRole.TITLE] != 2 ||
+      columns[ColumnRole.SCORE] != 3 || columns[ColumnRole.MIN_CREDIT] != 4 ||
+      columns[ColumnRole.CREDITS] != 5 || cells.size != 3) return false
+    val (leading, label, total) = cells
+    if (leading.text().isNotBlank() || label.attr("colspan") != "4" ||
+      cells.any { it.select("a[href]").isNotEmpty() || it.hasAttr("rowspan") } ||
+      leading.hasAttr("colspan") || total.hasAttr("colspan")) return false
+    val heading = label.text().trim().trimEnd(':').trim().lowercase(java.util.Locale.ROOT)
+    return heading in setOf("სულ არჩეული კურსების კრედიტების ჯამი", "choosed credits total") &&
+      total.text().trim().matches(Regex("\\d+(?:[.,]\\d+)?"))
   }
 
   private fun resolveTableColumns(table: Element): Map<ColumnRole, Int> {
