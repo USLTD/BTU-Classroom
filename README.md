@@ -8,7 +8,7 @@ Download the Release (ARM64) or Debug (universal) APK from [Releases](https://gi
 
 ## Build
 
-Use JDK 25, Android SDK 37.2, and Build Tools 36.0.0. Set `ANDROID_HOME` or specify your SDK in `local.properties`.
+Install JDK 25, Android SDK 37.2, and Build Tools 36.0.0 before building. Gradle uses the installed JDK rather than downloading a toolchain. Set `ANDROID_HOME` or specify your SDK in `local.properties`.
 
 ```sh
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:lintRelease
