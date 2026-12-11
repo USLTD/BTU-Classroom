@@ -79,6 +79,19 @@ class ScheduleScreensTest {
     compose.onNodeWithText(mondayClass.courseTitle).assertIsDisplayed()
   }
 
+  @Test fun campusWeekStripSelectsTheActualDate() {
+    compose.setContent {
+      ScheduleTestTheme {
+        ScheduleScreen(onOpenPortalSchedule = {}, page = cachedPage, initialDate = monday)
+      }
+    }
+    val tuesday = monday.plusDays(1)
+    compose.onNodeWithTag("schedule_date_$tuesday").performClick()
+    scrollTo(classTag(tuesdayClass, tuesday))
+    compose.onNodeWithText(tuesdayClass.courseTitle).assertIsDisplayed()
+    compose.onNodeWithText(mondayClass.courseTitle).assertDoesNotExist()
+  }
+
   @Test fun weekViewGroupsRealEntriesAndMovesByWholeWeeks() {
     compose.setContent {
       ScheduleTestTheme {

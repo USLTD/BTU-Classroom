@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.EventNote
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.AccountBalance
@@ -233,8 +232,8 @@ fun HomeScreen(
       }
       if (onOpenModule != null) {
         item {
-          Text(stringResource(R.string.campus_quick_services), style = MaterialTheme.typography.titleMedium)
           Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.campus_quick_services), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
               ServiceTile(Icons.Default.EventNote, stringResource(R.string.academic_exams),
                 Modifier.weight(1f)) { onOpenModule(PortalModule.EXAMS) }

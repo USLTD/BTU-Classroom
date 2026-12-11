@@ -124,6 +124,19 @@ class NativeScreensTest {
     capture("courses-en-search")
   }
 
+  @Test fun campusSummaryUsesSelectedCreditsAndExplicitlyGradedCount() {
+    compose.setContent {
+      LocalizedTheme {
+        CoursesScreen(listOf(semester), listOf(graded, ungraded), metadata, null,
+          false, false, {}, { _, _ -> }, officialGpa = "3.47")
+      }
+    }
+    compose.onNodeWithTag("campus_course_summary").assertIsDisplayed()
+    compose.onNodeWithText("Selected course credits").assertIsDisplayed()
+    compose.onNodeWithText("Graded courses: 1 / 2").assertIsDisplayed()
+    compose.onNodeWithText("3.47").assertIsDisplayed()
+  }
+
   @Test fun unsynchronizedCoursesDoNotClaimUniversityReturnedEmptyData() {
     compose.setContent {
       LocalizedTheme {
