@@ -63,7 +63,7 @@ object ResponseClassifier {
   private const val AUTHENTICATED_COURSES_HEADING = "კურსის დასახელება"
 
   private val COURSE_LINK_REGEX = Regex(
-    """href\s*=\s*["'][^"']*(?:/ge/student/me/course/index/|/ge/student/me/courses/)[^"']*["']""",
+    """href\s*=\s*["'][^"']*/(?:ge|en)/student/me/(?:course/index/|courses/)[^"']*["']""",
     RegexOption.IGNORE_CASE,
   )
 
@@ -187,7 +187,7 @@ object ResponseClassifier {
       is HttpFetchResult.SuccessHtml -> VerificationResult(
         status = VerificationStatus.UNEXPECTED_RESPONSE,
         httpStatusCode = classified.statusCode,
-        errorMessage = "HTTP 200 received without expected Georgian courses table evidence.",
+        errorMessage = "HTTP 200 received without expected courses table evidence.",
         logSummary = "UNEXPECTED_RESPONSE (HTTP 200 lacking course-page evidence)",
       )
       is HttpFetchResult.SessionExpired -> VerificationResult(
@@ -228,7 +228,7 @@ object ResponseClassifier {
       val headers = table.select("th, thead td").text()
       val hasName = headers.contains(AUTHENTICATED_COURSES_HEADING) || headers.contains("Course name", true)
       val hasCode = headers.contains("კოდი") || headers.contains("Code", true)
-      val hasScore = headers.contains("ქულა") || headers.contains("Score", true)
+      val hasScore = headers.contains("ქულა") || headers.contains("Score", true) || table.select("th, thead td").any { it.text().trim().equals("Pts", true) }
       hasName && (COURSE_LINK_REGEX.containsMatchIn(table.html()) || (hasCode && hasScore))
     }
   }

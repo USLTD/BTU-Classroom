@@ -99,6 +99,7 @@ class CourseDetailParser : BtuPageParser<ParsedCourseDetail> {
       ".course-title",
       "[data-course-title]",
       ".col-md-18 > fieldset > legend",
+      "fieldset > legend",
       ".col-md-18 legend",
       ".col-md-18 h1",
       ".col-md-18 h2",
@@ -205,7 +206,7 @@ class CourseDetailParser : BtuPageParser<ParsedCourseDetail> {
             nameIdx = idx
           maxIdx == null && (h.contains("მაქს") || h.contains("max") || h.contains("limit")) ->
             maxIdx = idx
-          scoreIdx == null && (h.contains("ქულ") || h.contains("შეფასებ") || h.contains("score") || h.contains("earned") || h.contains("grade")) ->
+          scoreIdx == null && (h.contains("ქულ") || h.contains("შეფასებ") || h.contains("score") || h.contains("earned") || h == "evaluation" || h.contains("grade")) ->
             scoreIdx = idx
           noteIdx == null && (h.contains("შენიშვნ") || h.contains("კომენტარ") || h.contains("note") || h.contains("comment")) ->
             noteIdx = idx
@@ -316,7 +317,7 @@ class CourseDetailParser : BtuPageParser<ParsedCourseDetail> {
       val safeUrl = BtuRoutes.resolveSafeBtuUrl(anchor.attr("href")) ?: return false
       val uri = URI(safeUrl)
       if (uri.rawQuery != null) return false
-      val path = uri.rawPath ?: return false
+      val path = BtuRoutes.canonicalLocalePath(uri.rawPath ?: return false)
       when {
         Regex("/ge/student/me/lector/\\d+/?").matches(path) -> hasLecturer = true
         Regex("/ge/messages/compose/\\d+/?").matches(path) -> Unit
@@ -361,7 +362,7 @@ class CourseDetailParser : BtuPageParser<ParsedCourseDetail> {
       val safeUrl = BtuRoutes.resolveSafeBtuUrl(anchor.attr("href")) ?: return@mapNotNull null
       val uri = URI(safeUrl)
       if (uri.rawQuery != null) return@mapNotNull null
-      val path = uri.rawPath ?: return@mapNotNull null
+      val path = BtuRoutes.canonicalLocalePath(uri.rawPath ?: return@mapNotNull null)
       val match = COURSE_CHILD_PATH.matchEntire(path) ?: return@mapNotNull null
       Triple(match.groupValues[1], path.trimEnd('/'), match.groupValues[2] to match.groupValues[3])
     }.distinct()
@@ -381,7 +382,7 @@ class CourseDetailParser : BtuPageParser<ParsedCourseDetail> {
   private fun isVerifiedDownloadUrl(url: String, allowLegacyFiles: Boolean = false): Boolean {
     val uri = URI(url)
     if (uri.rawQuery != null) return false
-    val path = uri.rawPath ?: return false
+    val path = BtuRoutes.canonicalLocalePath(uri.rawPath ?: return false)
     return UPLOAD_PATH.matches(path) || SYLLABUS_FILE_PATH.matches(path) ||
       (allowLegacyFiles && LEGACY_FILE_PATH.matches(path))
   }

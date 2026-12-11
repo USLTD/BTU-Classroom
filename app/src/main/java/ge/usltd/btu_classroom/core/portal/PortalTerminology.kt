@@ -36,7 +36,7 @@ object PortalTerminology {
   /** Use for headings and notices only; course names, official results, and documents remain verbatim. */
   fun localizeInterfaceText(source: String, context: Context): String {
     val normalized = normalize(source)
-    val resource = labelResource(source) ?: when (normalized) {
+    val resource = labelResource(PortalMarkup.label(source)) ?: when (normalized) {
       "ჩემი ცხრილი", "my timetable", "my schedule" -> R.string.nav_schedule
       "საგამოცდო ცხრილი", "examination schedule" -> R.string.academic_exams
       "ჩემი პროგრამები", "my programs", "my programmes" -> R.string.academic_program
@@ -44,7 +44,7 @@ object PortalTerminology {
       "სასწავლო ბარათი", "academic record" -> R.string.academic_record
       "განცხადებები", "statements" -> R.string.academic_statements
       "რეიტინგი", "rating" -> R.string.academic_rating
-      "ინფორმაცია არ მოიძებნა", "no information found" -> R.string.portal_empty_body
+      "ინფორმაცია არ მოიძებნა", "no information found", "information not found" -> R.string.portal_empty_body
       "სულ", "total" -> R.string.course_detail_score
       else -> null
     }
@@ -52,7 +52,7 @@ object PortalTerminology {
     DAYS[normalized]?.let { day ->
       return day.getDisplayName(TextStyle.FULL, context.resources.configuration.locales[0])
     }
-    SEMESTER_GE.matchEntire(normalized)?.let { match ->
+    SEMESTER_GE.matchEntire(normalize(PortalMarkup.semester(source) ?: source))?.let { match ->
       val resourceId = if (match.groupValues[2] == "შემოდგომის") R.string.portal_semester_autumn else R.string.portal_semester_spring
       return context.getString(resourceId, match.groupValues[1])
     }

@@ -133,11 +133,11 @@ class WeeklyScheduleParser : BtuPageParser<List<ScheduleEntry>> {
 
   private fun columnOf(value: String): Column? = when (normalize(value)) {
     "დრო", "time" -> Column.TIME
-    "აუდიტორია", "room", "classroom" -> Column.ROOM
+    "აუდიტორია", "room", "classroom", "audience" -> Column.ROOM
     "კურსის დასახელება", "course name", "course" -> Column.COURSE
     "ჯგუფი", "group" -> Column.GROUP
-    "ლექტორები", "lecturers", "lecturer" -> Column.LECTURERS
-    "დამატებითი ინფორმაცია", "additional information", "notes" -> Column.NOTES
+    "ლექტორები", "lecturers", "lecturer", "teachers" -> Column.LECTURERS
+    "დამატებითი ინფორმაცია", "additional information", "notes", "more information" -> Column.NOTES
     else -> null
   }
 

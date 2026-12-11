@@ -250,7 +250,7 @@ class SelectedCoursesParser : BtuPageParser<SelectedCoursesPageData> {
         text.contains("შეფასება") ||
         text.contains("score") ||
         text.contains("grade") ||
-        text.contains("points") ||
+        text.contains("points") || text == "pts" ||
         text == "total" -> ColumnRole.SCORE
 
       text.contains("სემესტრ") ||
@@ -289,8 +289,8 @@ class SelectedCoursesParser : BtuPageParser<SelectedCoursesPageData> {
     val safeUrl = BtuRoutes.resolveSafeBtuUrl(rawHref) ?: return null
     return try {
       val uri = URI(safeUrl)
-      if (!isCourseDetailHref(uri.rawPath)) return null
-      val path = uri.rawPath ?: return null
+      val path = BtuRoutes.canonicalLocalePath(uri.rawPath ?: return null)
+      if (!isCourseDetailHref(path)) return null
       if (!Regex("/ge/student/me/course/index/\\d+/?").matches(path)) return null
       if (uri.rawQuery != null) return null
       path
@@ -373,7 +373,7 @@ class SelectedCoursesParser : BtuPageParser<SelectedCoursesPageData> {
     )?.text()?.trim()?.ifBlank { null } ?: doc.select("a[href]").firstOrNull { anchor ->
       val safeUrl = BtuRoutes.resolveSafeBtuUrl(anchor.attr("href")) ?: return@firstOrNull false
       val uri = URI(safeUrl)
-      uri.rawPath == "/ge/profile/index" && uri.rawQuery == null
+      BtuRoutes.canonicalLocalePath(uri.rawPath.orEmpty()) == "/ge/profile/index" && uri.rawQuery == null
     }?.text()?.trim()?.ifBlank { null }
 
     val program = doc.selectFirst(
