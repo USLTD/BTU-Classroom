@@ -58,11 +58,11 @@ jobs:
             app/build/test-results/
             app/build/reports/lint-results-*.html
             app/build/reports/lint-results-*.xml
-      - name: Upload build APK
+      - name: Upload intermediate APKs (not for installation)
         uses: actions/upload-artifact@v4
         with:
-          name: android-${{ inputs.variant }}-build
-          path: build-output/app.apk
+          name: android-${{ inputs.variant }}-intermediate
+          path: build-output/apks/
           overwrite: true
           if-no-files-found: error
 
@@ -71,14 +71,17 @@ jobs:
     if: inputs.publish
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     environment: android-release
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: android-${{ inputs.variant }}-build
+          name: android-${{ inputs.variant }}-intermediate
           path: release-input
       - name: Install signing tools
         run: |
@@ -93,40 +96,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          : "${ANDROID_KEYSTORE_BASE64:?Configure the android-release environment secrets}"
-          : "${ANDROID_KEY_ALIAS:?Configure ANDROID_KEY_ALIAS}"
-          : "${ANDROID_STORE_PASSWORD:?Configure ANDROID_STORE_PASSWORD}"
-          : "${ANDROID_KEY_PASSWORD:?Configure ANDROID_KEY_PASSWORD}"
-          : "${VERSION:?Missing published version}"
-          case "$VARIANT" in
-            debug)
-              abi=universal
-              expected_id=ge.usltd.btu_classroom.debug
-              ;;
-            release)
-              abi=arm64-v8a
-              expected_id=ge.usltd.btu_classroom
-              ;;
-            *) exit 1 ;;
-          esac
-          umask 077
-          keystore="$(mktemp "$RUNNER_TEMP/android-keystore.XXXXXX")"
-          aligned="$RUNNER_TEMP/android-$VARIANT-aligned.apk"
-          trap 'rm -f "$keystore" "$aligned"' EXIT
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
-          build_tools="$ANDROID_HOME/build-tools/36.0.0"
-          "$build_tools/zipalign" -f -P 16 4 release-input/app.apk "$aligned"
-          mkdir -p dist
-          name="btu-classroom-$VERSION-$VARIANT-$abi.apk"
-          "$build_tools/apksigner" sign --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" \
-            --ks-pass env:ANDROID_STORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
-            --out "dist/$name" "$aligned"
-          "$build_tools/apksigner" verify --verbose "dist/$name"
-          "$build_tools/zipalign" -c -P 16 4 "dist/$name"
-          actual_id="$("$build_tools/aapt" dump badging "dist/$name" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
-          test "$actual_id" = "$expected_id"
-          (cd dist && sha256sum "$name" > "$name.sha256")
+        run: bash tools/sign-apks.sh "$VARIANT" "$VERSION"
       - name: Upload signed variant to GitHub release
         env:
           GH_TOKEN: ${{ github.token }}

@@ -4,7 +4,7 @@ set -euo pipefail
 
 variant="${1:?Expected debug or release}"
 version="${2:-}"
-args=()
+args=(-PciAbiSplits=true)
 if [[ -n "$version" ]]; then
   args+=("-PversionName=$version" "-PversionCode=${GITHUB_RUN_NUMBER:?Missing CI run number}")
 fi
@@ -12,11 +12,9 @@ fi
 case "$variant" in
   debug)
     tasks=(:app:testDebugUnitTest :app:lintDebug :app:assembleDebug)
-    apk=app/build/outputs/apk/debug/app-debug.apk
     ;;
   release)
     tasks=(:app:lintRelease :app:assembleRelease)
-    apk=app/build/outputs/apk/release/app-release-unsigned.apk
     ;;
   *) echo "Unsupported variant: $variant" >&2; exit 2 ;;
 esac
@@ -26,7 +24,7 @@ for attempt in 1 2 3; do
   log="build-output/gradle-attempt-$attempt.log"
   echo "Building $variant (attempt $attempt/3)"
   if ./gradlew "${tasks[@]}" --continue --console=plain --stacktrace "${args[@]}" 2>&1 | tee "$log"; then
-    cp "$apk" build-output/app.apk
+    python3 tools/apk_metadata.py collect "$variant" "app/build/outputs/apk/$variant" build-output/apks
     exit 0
   fi
   # Do not retry failed tests, Kotlin compilation, lint, or R8 errors.

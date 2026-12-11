@@ -129,3 +129,34 @@ jobs:
       version: ${{ needs.metadata.outputs.version }}
       publish: ${{ needs.metadata.outputs.release_tag != '' }}
       release_tag: ${{ needs.metadata.outputs.release_tag }}
+
+  update-manifest:
+    name: Publish update manifest
+    needs: [metadata, prepare-release, debug, release]
+    if: "!cancelled() && needs.metadata.outputs.release_tag != '' && needs.prepare-release.result == 'success'"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate latest.json from published signed APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.metadata.outputs.release_tag }}
+          VERSION: ${{ needs.metadata.outputs.version }}
+          TARGET: ${{ needs.metadata.outputs.target }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" > release.json
+          mkdir -p checksums
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.apk.sha256' --dir checksums
+          python3 tools/apk_metadata.py manifest release.json "$VERSION" "$GITHUB_RUN_NUMBER" "$TARGET" "$GITHUB_REPOSITORY" checksums latest.json
+          gh release upload "$RELEASE_TAG" latest.json --repo "$GITHUB_REPOSITORY" --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: update-manifest
+          path: latest.json
+          overwrite: true
+          if-no-files-found: error

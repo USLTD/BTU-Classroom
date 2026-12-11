@@ -4,6 +4,8 @@
 
 ### Added
 
+- Publish standalone ABI-specific and universal APKs for both Debug and Release, with a signed-asset update manifest (`latest.json`).
+
 - Publish a uniquely tagged prerelease on each push to main, with an automatically generated changelog of the pushed commits.
 - Publish stable releases only from newly created stable version tags; preserve explicit versioned release candidates.
 - Include curated highlights and generated commit history in release notes and a downloadable changelog; keep both APK variants independently publishable.
@@ -17,6 +19,8 @@
 - Centralize observed interface label aliases and isolate academic-card parsing; add synthetic regression fixtures.
 
 ### Fixed
+
+- Verify signing, APK alignment, package ID, version and native ABI contents before publication; explicitly distinguish intermediate APKs from installable signed artifacts.
 
 - Recognize explicit empty examination pages and additional academic-card transcript sections in both languages.
 - Remove the redundant Foojay Gradle resolver and retry dependency-resolution failures in CI.

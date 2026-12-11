@@ -25,4 +25,10 @@ Keep CHANGELOG.md updated for curated highlights. Move the relevant entries from
 4. The shared release is created first, pinned to the checked-out commit. Debug and Release each build, sign, verify application ID and upload APK and SHA-256 checksum independently. If one fails, the other remains available; rerun failed jobs. If both fail, the release may exist without APK assets.
 5. Keep GitHub release immutability disabled because the assets are added independently.
 
-Debug is universal and has a .debug application ID suffix. Release is optimized and ARM64 by default. Published builds use the persistent CI signing key and workflow run number as version code. Local builds use the default development identifiers and ordinary Debug signing key. Keep the signing key backed up.
+Both Debug and Release publish five standalone APKs: arm64-v8a, armeabi-v7a, x86, x86_64, and universal. Debug has a .debug application ID suffix; Release is optimized. Local builds default to the previous ABI settings; use -PciAbiSplits=true to generate all five outputs. Published builds use the persistent CI signing key and workflow run number as version code. Local builds use the default development identifiers and ordinary Debug signing key. Keep the signing key backed up.
+
+## Update metadata
+
+Each published release includes `latest.json` (schema version 1), listing the version, version code, tag, commit, prerelease flag, completeness flag, and published APK variant, ABI, application ID, download URL, size and SHA-256. It is generated after the two independent publishing jobs finish, includes only published APK/checksum pairs, and may be partial if one job fails. Stable clients can use `https://github.com/USLTD/BTU-Classroom/releases/latest/download/latest.json`; development clients must select a prerelease tag (GitHub's latest endpoint excludes prereleases).
+
+Only signed GitHub Release assets or `android-*-signed` workflow artifacts are intended for installation. Intermediate APKs are not distributable (Release is unsigned; Debug uses a temporary key). The signing job checks signatures, 16 KiB ZIP alignment, ABI contents, package ID and version for every APK. Existing installs signed by a different key require a backup and uninstall before installing a published APK; no signature checks are bypassed.

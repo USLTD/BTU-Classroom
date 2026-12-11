@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.hilt.android)
 }
 
+val ciAbiSplits = providers.gradleProperty("ciAbiSplits").map(String::toBooleanStrict).orElse(false).get()
 val releaseAbi = providers.gradleProperty("releaseAbi").orElse("arm64-v8a").get()
 require(releaseAbi in setOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64", "universal")) {
     "releaseAbi must be a supported Android ABI or universal"
@@ -33,12 +34,23 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    if (ciAbiSplits) {
+        splits {
+            abi {
+                isEnable = true
+                reset()
+                include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+                isUniversalApk = true
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
         }
         release {
-            if (releaseAbi != "universal") ndk { abiFilters += releaseAbi }
+            if (!ciAbiSplits && releaseAbi != "universal") ndk { abiFilters += releaseAbi }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
