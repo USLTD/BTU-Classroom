@@ -15,6 +15,9 @@
 
 ### Changed
 
+- Adopt the Campus Pulse reference palette, white outlined cards, compact course metrics, date strip and timetable rows, live weekly-pattern overview and quick academic services.
+- Add direct bilingual header controls, retaining native Compose and real synchronized values.
+
 - Compact native screens with smaller cards, neutral surfaces, inline schedule actions, visible course counts and denser academic navigation.
 
 - Isolate variable assessment parsing and test differing component counts, missing limits, duplicate labels, zero scores and authoritative totals.

@@ -1,5 +1,6 @@
 package ge.usltd.btu_classroom.feature.courses
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -45,6 +48,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ge.usltd.btu_classroom.R
+import ge.usltd.btu_classroom.design.theme.CampusMono
 import ge.usltd.btu_classroom.core.database.entities.CourseWithEnrollment
 import ge.usltd.btu_classroom.core.database.entities.SemesterEntity
 import ge.usltd.btu_classroom.core.database.entities.SyncMetadataEntity
@@ -67,6 +71,7 @@ fun CoursesScreen(
   onCourseClick: (courseKey: String, courseId: String) -> Unit,
   modifier: Modifier = Modifier,
   onOpenAllCourses: (() -> Unit)? = null,
+  officialGpa: String? = null,
 ) {
   var selectedSemesterKey by rememberSaveable { mutableStateOf<String?>(null) }
   var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -135,6 +140,7 @@ fun CoursesScreen(
           item { FreshnessBanner(syncMetadata, isSyncing, isOffline, onRefresh) }
         }
         if (courses.isNotEmpty()) {
+          item { SelectedCourseSummary(semesterCourses, officialGpa) }
           item {
             OutlinedTextField(
               value = searchQuery,
@@ -239,7 +245,8 @@ private fun CourseCard(
       .fillMaxWidth()
       .testTag("course_card_${course.courseId}"),
     shape = MaterialTheme.shapes.large,
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
@@ -248,7 +255,7 @@ private fun CourseCard(
     ) {
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         if (course.code.isNotBlank()) {
-          Text(course.code, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+          Text(course.code, style = CampusMono, color = MaterialTheme.colorScheme.primary)
         }
         Text(course.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
         if (showSemesterLabel && course.semesterName.isNotBlank()) {
@@ -264,12 +271,42 @@ private fun CourseCard(
       Text(
         if (score != null) stringResource(R.string.course_score_value, formatNumber(score))
         else stringResource(R.string.course_score_ungraded),
-        style = MaterialTheme.typography.titleSmall,
+        style = MaterialTheme.typography.titleLarge,
         color = if (score != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.widthIn(max = 100.dp),
       )
       Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(18.dp),
         tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+  }
+}
+
+@Composable
+private fun SelectedCourseSummary(courses: List<CourseWithEnrollment>, officialGpa: String?) {
+  if (courses.isEmpty()) return
+  val graded = courses.count { it.enrollment?.totalScore != null }
+  val credits = courses.takeIf { list -> list.all { it.course.credits != null } }
+    ?.sumOf { requireNotNull(it.course.credits) }
+  Surface(Modifier.fillMaxWidth().testTag("campus_course_summary"),
+    shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+          Text(stringResource(R.string.campus_selected_credits), style = MaterialTheme.typography.labelMedium)
+          Text(credits?.let { formatNumber(it) } ?: "—", style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.secondary)
+        }
+        officialGpa?.takeIf(String::isNotBlank)?.let {
+          Column {
+            Text("GPA", style = MaterialTheme.typography.labelMedium)
+            Text(it, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
+          }
+        }
+      }
+      Text(stringResource(R.string.campus_graded_progress, graded, courses.size), style = MaterialTheme.typography.bodySmall)
+      LinearProgressIndicator(progress = { graded.toFloat() / courses.size }, modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.secondary)
     }
   }
 }

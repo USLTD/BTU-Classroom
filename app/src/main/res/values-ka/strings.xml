@@ -279,4 +279,12 @@
     <string name="courses_refresh_cached">კურსები ვერ განახლდა. ნაჩვენებია შენახული კურსები.</string>
     <string name="courses_diagnostic_category">სტატუსი: %1$s</string>
     <string name="courses_count">%1$d / %2$d კურსი</string>
+    <string name="campus_today_schedule">დღევანდელი განრიგი</string>
+    <string name="campus_quick_services">სწრაფი სერვისები</string>
+    <string name="campus_time_now">ახლა დაგეგმილი</string>
+    <string name="campus_time_upcoming">მომავალი</string>
+    <string name="campus_time_elapsed">დრო გასულია</string>
+    <string name="campus_selected_credits">არჩეული კურსების კრედიტები</string>
+    <string name="campus_graded_progress">შეფასებული კურსები: %1$d / %2$d</string>
+    <string name="campus_sessions_minutes">%1$d შეხვედრა · %2$d წთ</string>
 </resources>

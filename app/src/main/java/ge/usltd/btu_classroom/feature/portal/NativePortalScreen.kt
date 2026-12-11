@@ -1,5 +1,6 @@
 package ge.usltd.btu_classroom.feature.portal
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ge.usltd.btu_classroom.R
+import ge.usltd.btu_classroom.design.theme.CampusMono
 import ge.usltd.btu_classroom.core.database.SyncOutcome
 import ge.usltd.btu_classroom.core.database.entities.SyncMetadataEntity
 import ge.usltd.btu_classroom.core.network.BtuRoutes
@@ -232,6 +234,33 @@ private fun PortalRowCard(
   onOpenSafeUrl: (String) -> Unit,
 ) {
   val titleIndex = if (module == PortalModule.ACADEMIC_CARD || module == PortalModule.STATEMENTS) 1 else 0
+  if (module == PortalModule.ALL_COURSES && row.values.size == 6) {
+    val safeUrl = row.links.mapNotNull { BtuRoutes.verifiedCourseIndexUrl(it.url) }.distinct().singleOrNull()
+    val content: @Composable () -> Unit = {
+      Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+          Text(row.values[1], style = CampusMono, color = MaterialTheme.colorScheme.secondary)
+          Text(row.values[0], style = MaterialTheme.typography.titleMedium)
+          Text(listOf(row.values[2], row.values[5].takeIf(String::isNotBlank)?.let {
+            stringResource(R.string.course_credits_label, it) }.orEmpty()).filter(String::isNotBlank).joinToString(" · "),
+            style = MaterialTheme.typography.bodySmall)
+          row.values[4].takeIf(String::isNotBlank)?.let {
+            Text(stringResource(R.string.course_min_credit_label, it), style = MaterialTheme.typography.labelSmall)
+          }
+        }
+        Text(row.values[3].ifBlank { "—" }, style = MaterialTheme.typography.headlineMedium,
+          color = MaterialTheme.colorScheme.secondary)
+      }
+    }
+    val modifier = Modifier.fillMaxWidth().testTag("portal_row_${sectionIndex}_$rowIndex")
+    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    if (safeUrl != null) Surface(onClick = { onOpenSafeUrl(safeUrl) }, modifier = modifier,
+      shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLowest,
+      border = border, content = content)
+    else Surface(modifier = modifier, shape = MaterialTheme.shapes.large,
+      color = MaterialTheme.colorScheme.surfaceContainerLowest, border = border, content = content)
+    return
+  }
   PortalCard(Modifier.testTag("portal_row_${sectionIndex}_$rowIndex")) {
     row.values.getOrNull(titleIndex)?.takeIf(String::isNotBlank)?.let { title ->
       Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
@@ -297,7 +326,8 @@ private fun PortalNotice(text: String, tag: String) {
 @Composable
 private fun PortalCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
   Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
-    color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
     Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { content() }
   }
 }

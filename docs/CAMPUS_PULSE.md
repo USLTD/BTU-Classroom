@@ -1,0 +1,5 @@
+# Campus Pulse native design
+
+Adapted from the supplied Stitch export (three HTML screens and design-system Markdown). The native implementation uses the specified cool-neutral light/dark palette, BTU magenta and royal blue, 6/10/12/16/20 dp radii, bordered cards, and compact metric and timeline rows. The provided font families were not bundled in the export, so native sans and monospace fonts with matching sizes and weights are used for offline rendering and Georgian glyph fallback.
+
+Only verified values appear: selected course credit sum (not earned degree credits), official GPA when available, count of graded selected courses, weekly schedule occurrences and elapsed/upcoming scheduled times. No inferred attendance, check-in, tuition balances, dean's list, credit targets or notification counts. Quick services open existing read-only modules; the academic record and All Courses remain separate from selected courses. Seven-day date strip includes Sunday. Language switching uses existing persisted app preferences. The timetable retains its weekly-pattern warning, reminders and calendar export. No private reference screenshot or mock account values are included.

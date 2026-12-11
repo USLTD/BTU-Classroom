@@ -279,4 +279,12 @@
     <string name="courses_refresh_cached">Course refresh failed. Showing previously saved courses.</string>
     <string name="courses_diagnostic_category">Status: %1$s</string>
     <string name="courses_count">%1$d / %2$d courses</string>
+    <string name="campus_today_schedule">Today's schedule</string>
+    <string name="campus_quick_services">Quick services</string>
+    <string name="campus_time_now">Scheduled now</string>
+    <string name="campus_time_upcoming">Upcoming</string>
+    <string name="campus_time_elapsed">Time elapsed</string>
+    <string name="campus_selected_credits">Selected course credits</string>
+    <string name="campus_graded_progress">Graded courses: %1$d / %2$d</string>
+    <string name="campus_sessions_minutes">%1$d sessions · %2$d min</string>
 </resources>

@@ -25,6 +25,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Surface
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -90,6 +91,7 @@ import ge.usltd.btu_classroom.core.portal.PortalModule
 import ge.usltd.btu_classroom.core.download.CourseDownloadResult
 import ge.usltd.btu_classroom.core.sync.ClassReminderResult
 import ge.usltd.btu_classroom.core.preferences.LocaleHelper
+import ge.usltd.btu_classroom.core.preferences.AppLanguage
 import ge.usltd.btu_classroom.design.theme.BtucmTheme
 import ge.usltd.btu_classroom.feature.auth.GeckoBrowserModal
 import ge.usltd.btu_classroom.feature.courses.CourseDetailScreen
@@ -122,8 +124,8 @@ private enum class TopTab(
   val tag: String,
 ) {
   HOME(HomeRoute, R.string.nav_home, Icons.Filled.Home, Icons.Outlined.Home, "tab_home"),
-  COURSES(CoursesRoute, R.string.nav_courses, Icons.Filled.Book, Icons.Outlined.Book, "tab_courses"),
   SCHEDULE(ScheduleRoute, R.string.nav_schedule, Icons.Filled.CalendarMonth, Icons.Outlined.CalendarMonth, "tab_schedule"),
+  COURSES(CoursesRoute, R.string.nav_courses, Icons.Filled.Book, Icons.Outlined.Book, "tab_courses"),
   MORE(MoreRoute, R.string.nav_more, Icons.Filled.MoreHoriz, Icons.Outlined.MoreHoriz, "tab_more"),
 }
 
@@ -427,14 +429,22 @@ private fun AuthenticatedShell(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Image(painterResource(R.drawable.btu_logo), stringResource(R.string.ux_btu_logo),
                   Modifier.size(28.dp))
-                Text(stringResource(topBarTitleRes), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(topBarTitleRes), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
               }
             },
             colors = TopAppBarDefaults.topAppBarColors(
-              containerColor = MaterialTheme.colorScheme.background,
-              scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+              containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+              scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
             actions = {
-              if (authState !is AuthState.Authenticated) {
+              if (authState is AuthState.Authenticated) {
+                val georgian = LocalConfiguration.current.locales[0].language == "ka"
+                TextButton(onClick = { viewModel.setLanguage(AppLanguage.EN) }) {
+                  Text("EN", color = if (!georgian) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(onClick = { viewModel.setLanguage(AppLanguage.KA) }) {
+                  Text("ქარ", color = if (georgian) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+              } else {
                 TextButton(onClick = viewModel::startLogin, enabled = !telemetry.isBusy) {
                   Text(stringResource(R.string.action_sign_in_short))
                 }
@@ -445,7 +455,9 @@ private fun AuthenticatedShell(
       },
       bottomBar = {
         if (isTopLevelRoute && !useNavigationRail) {
-          Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
+          Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest, tonalElevation = 0.dp) {
+            Column {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(
               modifier = Modifier.fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
@@ -466,7 +478,7 @@ private fun AuthenticatedShell(
                   verticalArrangement = Arrangement.Center,
                 ) {
                   Surface(
-                    color = if (selected) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent,
+                    color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else androidx.compose.ui.graphics.Color.Transparent,
                     shape = MaterialTheme.shapes.small,
                   ) {
                     Icon(
@@ -482,6 +494,7 @@ private fun AuthenticatedShell(
                   }
                 }
               }
+            }
             }
           }
         }
@@ -552,6 +565,7 @@ private fun AuthenticatedShell(
                 onOpenScheduleTab = { navigateTopTab(ScheduleRoute) },
                 schedulePage = schedulePage,
                 scheduleIsLoading = PortalModule.SCHEDULE in syncingPortalModules,
+                onOpenModule = { navController.navigate(PortalRoute(it.id)) },
                 officialGpa = academicCard?.content?.fields?.firstOrNull {
                   it.label.trim().equals("GPA", ignoreCase = true)
                 }?.value,
@@ -573,6 +587,7 @@ private fun AuthenticatedShell(
                   navController.navigate(CourseDetailRoute(courseKey = key, courseId = id))
                 },
                 onOpenAllCourses = { navController.navigate(PortalRoute(PortalModule.ALL_COURSES.id)) },
+                officialGpa = academicCard?.content?.fields?.firstOrNull { it.label.trim().equals("GPA", ignoreCase = true) }?.value,
               )
             }
 

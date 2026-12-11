@@ -1,5 +1,6 @@
 package ge.usltd.btu_classroom.feature.home
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,6 +21,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.EventNote
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -47,6 +52,9 @@ import ge.usltd.btu_classroom.core.portal.PortalCachedPage
 import ge.usltd.btu_classroom.core.portal.PortalModule
 import ge.usltd.btu_classroom.core.schedule.ScheduleOccurrences
 import ge.usltd.btu_classroom.design.components.FreshnessBanner
+import ge.usltd.btu_classroom.design.components.CampusMetricTile
+import ge.usltd.btu_classroom.core.schedule.ScheduleOccurrence
+import ge.usltd.btu_classroom.design.theme.CampusMono
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.format.DateTimeFormatter
@@ -69,6 +77,7 @@ fun HomeScreen(
   schedulePage: PortalCachedPage? = null,
   scheduleIsLoading: Boolean = false,
   officialGpa: String? = null,
+  onOpenModule: ((PortalModule) -> Unit)? = null,
 ) {
   val currentTime by produceState(Instant.now()) {
     while (true) {
@@ -79,6 +88,10 @@ fun HomeScreen(
   val nextClass = remember(schedulePage?.content?.schedule, currentTime) {
     schedulePage?.content?.schedule.orEmpty().mapNotNull { ScheduleOccurrences.next(it, currentTime) }
       .minByOrNull { it.start }
+  }
+  val today = currentTime.atZone(ScheduleOccurrences.UNIVERSITY_ZONE).toLocalDate()
+  val todayClasses = remember(schedulePage?.content?.schedule, today) {
+    schedulePage?.content?.schedule.orEmpty().mapNotNull { ScheduleOccurrences.onDate(it, today) }.sortedBy { it.start }
   }
   val locale = LocalConfiguration.current.locales[0]
   val activeSemester = semesters.firstOrNull { it.isCurrent } ?: semesters.firstOrNull()
@@ -103,7 +116,7 @@ fun HomeScreen(
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
           Text(
             student?.displayName ?: stringResource(R.string.home_greeting_default),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onSurface,
           )
           activeSemester?.let {
@@ -124,37 +137,37 @@ fun HomeScreen(
           onClick = onOpenScheduleTab,
           modifier = Modifier.fillMaxWidth().testTag("home_schedule_preview_card"),
           shape = MaterialTheme.shapes.large,
-          colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+          colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primary),
           elevation = CardDefaults.elevatedCardElevation(defaultElevation = 0.dp),
         ) {
           Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-              Icon(Icons.Default.CalendarMonth, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+              Icon(Icons.Default.CalendarMonth, null, tint = MaterialTheme.colorScheme.onPrimary)
               Text(stringResource(R.string.home_schedule_preview_title),
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.weight(1f))
+                color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.weight(1f))
               Icon(Icons.AutoMirrored.Filled.ArrowForward, null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(20.dp))
+                tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(20.dp))
             }
             if (nextClass != null) {
               Text(stringResource(R.string.home_schedule_pattern),
-                style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary)
               Text(DateTimeFormatter.ofPattern("EEE, d MMM · HH:mm", locale)
                 .withZone(ScheduleOccurrences.UNIVERSITY_ZONE).format(nextClass.start) + "–" + nextClass.entry.endTime,
-                style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimary)
               Text(nextClass.entry.courseTitle, style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer)
+                color = MaterialTheme.colorScheme.onPrimary)
               nextClass.entry.room?.let {
                 Text(stringResource(R.string.schedule_room, it), style = MaterialTheme.typography.bodyMedium,
-                  color = MaterialTheme.colorScheme.onPrimaryContainer)
+                  color = MaterialTheme.colorScheme.onPrimary)
               }
             } else {
               Text(stringResource(if (schedulePage?.lastSuccessAtMillis != null) R.string.schedule_empty_week
                 else R.string.home_schedule_no_cache), style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer)
+                color = MaterialTheme.colorScheme.onPrimary)
             }
             Text(stringResource(R.string.home_schedule_pattern_notice), style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onPrimaryContainer)
+              color = MaterialTheme.colorScheme.onPrimary)
             schedulePage?.let { cached ->
               FreshnessBanner(SyncMetadataEntity(PortalModule.SCHEDULE.id, cached.lastAttemptAtMillis ?: 0L,
                 cached.lastSuccessAtMillis, cached.status, cached.message), scheduleIsLoading, cached.status == "OFFLINE")
@@ -166,7 +179,8 @@ fun HomeScreen(
         Surface(
           modifier = Modifier.fillMaxWidth().testTag("home_courses_overview_card"),
           shape = MaterialTheme.shapes.large,
-          color = MaterialTheme.colorScheme.surfaceContainerLow,
+          color = MaterialTheme.colorScheme.surfaceContainerLowest,
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
           Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.home_courses_summary_title), style = MaterialTheme.typography.titleLarge)
@@ -174,15 +188,17 @@ fun HomeScreen(
               Text(stringResource(R.string.home_no_courses_yet), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-              FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                AcademicMetric(stringResource(R.string.home_enrolled_count, displayCourses.size))
-                totalCredits?.let { AcademicMetric(stringResource(R.string.home_total_credits, formatNumber(it))) }
-                AcademicMetric(stringResource(R.string.home_graded_count, gradedScores.size))
+              val metrics = listOfNotNull(
+                stringResource(R.string.home_enrolled_count, displayCourses.size),
+                totalCredits?.let { stringResource(R.string.home_total_credits, formatNumber(it)) },
+                stringResource(R.string.home_graded_count, gradedScores.size),
+              )
+              FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                metrics.forEach { CampusMetricTile(it, Modifier.weight(1f)) }
               }
               officialGpa?.takeIf { it.isNotBlank() }?.let {
-                Text(stringResource(R.string.home_official_gpa, it), style = MaterialTheme.typography.titleMedium,
-                  color = MaterialTheme.colorScheme.primary)
+                CampusMetricTile(stringResource(R.string.home_official_gpa, it), Modifier.fillMaxWidth())
               }
               averageGraded?.let {
                 Text(stringResource(R.string.home_average_score, formatNumber(it)),
@@ -198,6 +214,42 @@ fun HomeScreen(
           }
         }
       }
+      if (schedulePage?.content != null) {
+        item {
+          Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.campus_today_schedule), style = MaterialTheme.typography.titleMedium,
+              modifier = Modifier.weight(1f))
+            Text(today.format(DateTimeFormatter.ofPattern("EEE, d MMM", locale)),
+              style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          }
+        }
+        if (todayClasses.isEmpty()) {
+          item { Text(stringResource(R.string.schedule_no_classes), style = MaterialTheme.typography.bodySmall) }
+        } else {
+          items(todayClasses, key = { "today_${it.entry.id}" }) { occurrence ->
+            TodayClassRow(occurrence, currentTime, onOpenScheduleTab)
+          }
+        }
+      }
+      if (onOpenModule != null) {
+        item {
+          Text(stringResource(R.string.campus_quick_services), style = MaterialTheme.typography.titleMedium)
+          Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+              ServiceTile(Icons.Default.EventNote, stringResource(R.string.academic_exams),
+                Modifier.weight(1f)) { onOpenModule(PortalModule.EXAMS) }
+              ServiceTile(Icons.Default.Description, stringResource(R.string.academic_statements),
+                Modifier.weight(1f)) { onOpenModule(PortalModule.STATEMENTS) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+              ServiceTile(Icons.Default.AccountBalance, stringResource(R.string.academic_record),
+                Modifier.weight(1f)) { onOpenModule(PortalModule.ACADEMIC_CARD) }
+              ServiceTile(Icons.Default.School, stringResource(R.string.academic_program),
+                Modifier.weight(1f)) { onOpenModule(PortalModule.PROGRAM) }
+            }
+          }
+        }
+      }
       if (displayCourses.isNotEmpty()) {
         item {
           Text(stringResource(R.string.home_recent_courses_title), style = MaterialTheme.typography.titleMedium,
@@ -208,7 +260,8 @@ fun HomeScreen(
             onClick = { onOpenCourseDetail(item.course.courseKey, item.course.courseId) },
             modifier = Modifier.fillMaxWidth().testTag("home_course_preview_${item.course.courseId}"),
             shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
           ) {
             BoxWithConstraints {
               val stackScore = maxWidth < 310.dp || LocalConfiguration.current.fontScale > 1.25f
@@ -219,7 +272,7 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                   if (item.course.code.isNotBlank()) {
-                    Text(item.course.code, style = MaterialTheme.typography.labelMedium,
+                    Text(item.course.code, style = CampusMono,
                       color = MaterialTheme.colorScheme.primary)
                   }
                   Text(item.course.title, style = MaterialTheme.typography.titleSmall)
@@ -241,10 +294,44 @@ fun HomeScreen(
 }
 
 @Composable
-private fun AcademicMetric(label: String) {
-  Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-    Icon(Icons.Default.Book, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-    Text(label, style = MaterialTheme.typography.titleSmall)
+private fun TodayClassRow(occurrence: ScheduleOccurrence, now: Instant, onClick: () -> Unit) {
+  val entry = occurrence.entry
+  val active = !now.isBefore(occurrence.start) && now.isBefore(occurrence.end)
+  Surface(onClick = onClick, modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)) {
+    Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+      verticalAlignment = Alignment.CenterVertically) {
+      Column {
+        Text(entry.startTime, style = CampusMono, color = MaterialTheme.colorScheme.primary)
+        Text(entry.endTime, style = CampusMono, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      }
+      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(entry.courseTitle, style = MaterialTheme.typography.titleSmall)
+        entry.room?.takeIf(String::isNotBlank)?.let {
+          Text(stringResource(R.string.schedule_room, it), style = MaterialTheme.typography.bodySmall)
+        }
+        Text(stringResource(when {
+          active -> R.string.campus_time_now
+          now.isBefore(occurrence.start) -> R.string.campus_time_upcoming
+          else -> R.string.campus_time_elapsed
+        }), style = MaterialTheme.typography.labelSmall,
+          color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+      }
+    }
+  }
+}
+
+@Composable
+private fun ServiceTile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String,
+  modifier: Modifier, onClick: () -> Unit) {
+  Surface(onClick = onClick, modifier = modifier, shape = MaterialTheme.shapes.medium,
+    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+    Column(Modifier.heightIn(min = 60.dp).padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.secondary)
+      Text(label, style = MaterialTheme.typography.titleSmall)
+    }
   }
 }
 

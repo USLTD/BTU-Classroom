@@ -1,5 +1,6 @@
 package ge.usltd.btu_classroom.feature.more
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -249,7 +250,8 @@ private fun MoreActionRow(
       .padding(bottom = if (position == RowPosition.FIRST || position == RowPosition.MIDDLE) 2.dp else 0.dp)
       .testTag(tag),
     shape = groupedShape,
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
   ) {
     Row(
       modifier = Modifier
