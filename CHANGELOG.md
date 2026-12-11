@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Isolate variable assessment parsing and test differing component counts, missing limits, duplicate labels, zero scores and authoritative totals.
+- Use the runner's installed Android SDK command-line tools directly.
+
 - Add a separate, searchable All courses screen with offline snapshots and verified official course links.
 
 - Recognize verified English course, score, resource, timetable, program, statement, rating and academic-card structures while retaining canonical native fetch routes.

@@ -31,9 +31,11 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: gradle
-      - uses: android-actions/setup-android@v3
       - name: Install Android SDK
-        run: sdkmanager 'platforms;android-37.2' 'build-tools;36.0.0'
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdkmanager"
+          "$sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
       - name: Check and build variant
         env:
           VARIANT: ${{ inputs.variant }}
@@ -90,9 +92,11 @@ jobs:
         with:
           name: android-${{ inputs.variant }}-build
           path: release-input
-      - uses: android-actions/setup-android@v3
       - name: Install signing tools
-        run: sdkmanager 'build-tools;36.0.0'
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdkmanager"
+          "$sdkmanager" 'build-tools;36.0.0'
       - name: Sign and verify APK
         env:
           VARIANT: ${{ inputs.variant }}
